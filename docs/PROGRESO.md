@@ -197,3 +197,11 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **No probado:** CI de GitHub para este código (`database`, `browser`); revisión de seguridad independiente; MFA, organizaciones del usuario y representación de personas jurídicas.
 - **Integrado / Desplegado:** no / no. La rama no tiene PR abierto; abrirlo requiere visto bueno del propietario.
 - Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+## Fusión de #38 y contrato de organizaciones del usuario — 2026-11-29
+- **Integrado:** [#38](https://github.com/medinacaj/digi-firma/pull/38) (`b625a24`: contrato de invitación de firmantes, helper de pruebas y memoria corregida), squash aprobado por el propietario con SHA esperado fijado. **Probado en CI:** run del PR sobre `e5368d9` (4/4 jobs) y **run #112 en `main@b625a24` (4/4 jobs)**.
+- **Implementado (rama de trabajo, sin PR):** `server/organizations-contract.mjs` (`GET /api/v1/me/organizations`, ADR-018) y `replyData` en `server/contract-common.mjs`.
+- **Probado (local, `node --test`, Node 22): 130/130.** 11 pruebas unitarias y 5 de integración, escritas antes que el código (rojo → verde). Seis mutaciones unitarias detectadas; quitar a la vez las dos capas de sesión rompe también la integración. Paquete público: 17 archivos, sin rastros.
+- **No probado:** CI de GitHub para este código; revisión de seguridad independiente.
+- **Desplegado:** nada. **Decisión de proceso:** lo que queda a nivel de contrato (MFA, adaptador HTTP, miembros de organización, personas jurídicas) depende del proveedor de identidad y del hosting; conviene decidirlos antes de seguir.
+- Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
