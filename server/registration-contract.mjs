@@ -40,6 +40,10 @@ export function createRegistrationContract({identityGateway,termsVersion,abuseGu
   return async function handle({method,path,body,trustedSource}={}){
     if(method!=='POST'||!['/api/v1/auth/register','/api/v1/auth/verify-email'].includes(path))
       return reply(404,'NOT_FOUND');
+    // Fail closed on a misconfigured ingress adapter: without a source supplied
+    // by the trusted host, per-source abuse limits would be shared or absent.
+    if(typeof trustedSource!=='string'||!trustedSource)
+      return reply(503,'IDENTITY_UNAVAILABLE');
     const isRegistration=path==='/api/v1/auth/register';
     let validated;
     if(isRegistration){

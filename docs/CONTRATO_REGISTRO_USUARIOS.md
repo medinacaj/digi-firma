@@ -1,6 +1,6 @@
 # Registro obligatorio: contrato de identidad (sin despliegue)
 
-**Estado 2026-11-12:** capa técnica implementada con pruebas; **no es un servicio de registro público**. No hay proveedor configurado, entregador de email, sesión HTTP ni cuenta comercial real. No expone rutas desde Pages. El usuario confirmó que todos los operadores y firmantes deben **registrarse** antes de usar un expediente real.
+**Estado 2026-11-29:** capa técnica **implementada y probada localmente (55/55 en la suite)**; integrada en la rama de trabajo `claude/gallant-johnson-6pk7mh`, **aún no fusionada en `main`** (PR #31 en borrador) ni desplegada. **No es un servicio de registro público**. No hay proveedor configurado, entregador de email, sesión HTTP ni cuenta comercial real. No expone rutas desde Pages. El usuario confirmó que todos los operadores y firmantes deben **registrarse** antes de usar un expediente real.
 
 ## Implementado en esta fase
 
@@ -13,6 +13,7 @@
 | Antienumeración | Responde con `202 CHECK_EMAIL` ante alta aceptada, sin devolver existencia de cuenta ni email | El proveedor también debe ocultar resultados duplicados y coordinar políticas de reintentos |
 | Antiautomación | Requiere `abuseGuard` inyectado y deniega al rechazarlo | Aplicar límites **persistentes**, rate limit por IP/cuenta y protección ante bots en infraestructura |
 | Errores de proveedor | Devuelve error genérico `IDENTITY_UNAVAILABLE` sin detalles SQL o contraseñas | Observabilidad segura, métricas anonimizadas y alertas |
+| Fuente de confianza (`trustedSource`) | Si falta o no es un string no vacío, responde `503 IDENTITY_UNAVAILABLE` **antes** de validar el cuerpo o consultar antiabuso/proveedor (ADR-011, 2026-11-29) | El adaptador HTTP real debe derivarla de la entrada validada, no de JSON ni de `X-Forwarded-For` sin comprobar |
 
 **Importante:** el contrato recibe `trustedSource` del futuro adaptador HTTP de confianza, nunca de campos libres del JSON ni de cabeceras proxy sin validar. El código no crea cookies ni emite JWT. Está prohibido conectar directo este objeto a navegador o GitHub Pages; el backend productivo debe seleccionar tecnología, definir protección CSRF/Origin/CORS, sesión `HttpOnly`/`Secure`/SameSite según arquitectura, y perfiles de seguridad.
 

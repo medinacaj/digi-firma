@@ -82,6 +82,21 @@ test('provider and antiabuse fail closed without exposing secrets',async()=>{
   assert.doesNotMatch(JSON.stringify(r),/SQL|example.test/);
 });
 
+test('missing trusted source fails closed before antiabuse or provider are touched',async()=>{
+  for(const trustedSource of [undefined,null,'',42,{},['verified-ingress']]){
+    const f=fixture();
+    const reg=await f.register(registration,{trustedSource});
+    const ver=await f.verify(undefined,{trustedSource});
+    for(const res of [reg,ver]){
+      assert.equal(res.status,503);
+      assert.deepEqual(res.body,{code:'IDENTITY_UNAVAILABLE'});
+    }
+    assert.equal(f.calls.guard.length,0);
+    assert.equal(f.calls.register.length,0);
+    assert.equal(f.calls.verify.length,0);
+  }
+});
+
 test('email verification is one-use and expiry responsibility of trusted provider',async()=>{
   const {verify,calls}=fixture();
   const result=await verify();
