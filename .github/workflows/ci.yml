@@ -55,6 +55,9 @@ jobs:
           test -s assets/site.css
           test -s assets/site.js
           test -s docs/PROGRESO.md
+          test -s docs/MEMORIA_OPERATIVA.md
+          test -s docs/DECISIONES.md
+          test -s AGENTS.md
           test -s docs/RELEASE-GATES.md
           test -s docs/BACKEND-PLAN.md
           test -s tests/browser-smoke.sh

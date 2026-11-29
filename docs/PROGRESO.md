@@ -2,7 +2,7 @@
 
 **Fecha de revisión:** 2026-10-25.
 **Mercado confirmado:** Venezuela exclusivamente (`VE`). No se admiten otros países en el alcance del producto.
-**Repositorio:** `medinacaj/app-web-digi-firma`, privado.
+**Repositorio:** `medinacaj/app-web-digi-firma`, privado. *(Dato histórico de 2026-10-25. Corrección 2026-11-29: el repositorio se llama ahora `medinacaj/digi-firma` y su visibilidad es **pública** por decisión posterior documentada, ver ADR-004 en `docs/DECISIONES.md`; GitHub verificado: `visibility: public`.)*
 **Rama principal:** `main`, cambios de PR #12 y #14 fusionados.
 
 ## Confirmado por inspección
@@ -155,3 +155,13 @@ Ver `docs/PUBLICACION-COMERCIAL.md`.
 - Backend comercial, autenticación y firmas reales continúan pendientes.
 
 - Publicación verificada: https://medinacaj.github.io/app-web-digi-firma/app/; los 13 archivos públicos coinciden con el paquete probado. Código fuente en PR #23, con CI aprobado.
+
+## Reanudación y contrato de registro — 2026-11-29
+Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferenciación de estados:
+- **Implementado:** contrato de registro/verificación de correo (`server/registration-contract.mjs`, issue #25) traído desde el PR #31 (merge `530eb8c`) y reforzado con `trustedSource` obligatorio fail-closed (ADR-011). Creados `AGENTS.md`, `docs/MEMORIA_OPERATIVA.md`, `docs/DECISIONES.md`.
+- **Probado (local, `node --test`, Node 22):** base `main` 48/48 → integración 54/54 → corrección 55/55; la prueba nueva falló antes de la corrección. Build público: 17 archivos, sin rastros del contrato. `ci.yml` válido como YAML.
+- **No probado:** jobs `database` y `browser` de CI para esta rama (el workflow no se dispara en ramas `claude/**` sin PR). PR #31 conserva su CI verde previo en `cd22a2f`.
+- **Integrado:** **no**. Cambios solo en la rama de trabajo; PR #31 sigue en borrador y `main` no cambió.
+- **Desplegado:** nada nuevo. Pages: run #5 success (2026-11-26) desde `gh-pages`, build de `main@a706c77`; URL pública no verificada desde este entorno.
+- Corrección documental: el repositorio es público y se llama `digi-firma` (ver nota en el encabezado).
+- Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.

@@ -1,0 +1,24 @@
+# Registro de decisiones — Digi-Firma Venezuela
+
+Cada decisión indica fuente verificable y estado. «Confirmada» = tomada por el propietario o consta en documentación/issue del propietario. «Técnica» = decisión de implementación dentro del alcance autorizado, revisable por el propietario. Última actualización: **2026-11-29**.
+
+| ID | Decisión | Fecha | Fuente | Estado |
+|---|---|---|---|---|
+| ADR-001 | **Mercado exclusivo: Venezuela (VE).** Alcance, flujos, registros y verificaciones se limitan a VE; `countryCode='VE'` debe validarse en backend, no en el cliente. | 2026-10-25 | README, `docs/PRODUCTO.md`, issue #13 | Confirmada |
+| ADR-002 | **Marco jurídico:** Decreto-Ley 1.204 (2001), Reglamento Parcial y resoluciones SUSCERTE. Distinguir firma del art. 16 de la certificada por PSC (art. 18). Sin analogías con otros países. | 2026-10-25 | README, `docs/LEGAL-VENEZUELA.md`, issues #8, #9 | Confirmada |
+| ADR-003 | **Firma real bloqueada** hasta cumplir `docs/RELEASE-GATES.md` (identidad, custodia, revisión legal, pentest). La UI no simula firma real. | 2026-10-25 | `docs/RELEASE-GATES.md`, README | Confirmada |
+| ADR-004 | **Visibilidad pública autorizada solo para demo sintética.** Repositorio y Pages públicos por decisión posterior (supera la decisión previa de repo privado). Autoriza una demo, no un servicio de firma, custodia, cuentas reales ni publicación de secretos. No cambiar visibilidad/Pages/permisos automáticamente. Verificado 2026-11-29: `visibility: public`. | 2026-11-14 | README, issues #2 y #21, #34 | Confirmada |
+| ADR-005 | **Registro obligatorio:** toda persona que use funciones reales (incluidos firmantes invitados) debe registrarse y autenticarse; email verificado antes de operar; MFA para administradores; sin cédula/RIF en el alta básica; sin sesión verificada no se accede a ningún documento/solicitud/dato (autorización en backend, no overlay visual). El marketing y la demo sintética no requieren cuenta. | 2026-11-12 | issue #25, `docs/REGISTRO_USUARIOS.md` | Confirmada |
+| ADR-006 | **Demo pública = paquete allowlist.** `scripts/build-public.mjs` exporta una lista explícita (17 archivos), `data-demo-mode="browser"` y `connect-src 'none'`; sin backend, SQL, API ni persistencia. Borradores/eventos solo en memoria de la pestaña. | 2026-11-10 | README, PR #23, #26 | Confirmada |
+| ADR-007 | **Hosting comercial:** no usar Vercel Hobby (no comercial); sin compras de dominio ni despliegues automáticos; el servicio transaccional no se abre por publicar la web informativa. | 2026-10-25 | `docs/PUBLICACION-COMERCIAL.md`, `docs/RELEASE-GATES.md` | Confirmada |
+| ADR-008 | **Identidad visual propia DigiFirma** (logo, favicon, sistema editorial) integrada. La marca comercial definitiva no está aprobada (`FirmaEnLínea` solo candidato). | 2026-11-12 | PR #29, issue #28 (abierto) | Confirmada |
+| ADR-009 | **Backend por contratos inyectables, fail-closed y sin red:** la identidad, el antiabuso y el repositorio se inyectan; sin ellos el módulo falla al inicializar. No se elige proveedor de identidad sin autorización del propietario. | 2026-11-12 | PR #31, `docs/CONTRATO_REGISTRO_USUARIOS.md`, `docs/BACKEND-PLAN.md` | Confirmada |
+| ADR-010 | **Las fusiones requieren pruebas en verde y revisión**; la protección real de `main` sigue pendiente de decisión/ejecución del propietario (`protected: false` verificado el 2026-11-14). | 2026-11-14 | issues #2, #34 | Confirmada (pendiente de ejecución) |
+| ADR-011 | **`trustedSource` obligatorio y fail-closed** en el contrato de registro: si el adaptador HTTP no aporta una fuente confiable (string no vacío), responde `503 IDENTITY_UNAVAILABLE` sin tocar antiabuso ni proveedor. Evita límites compartidos/ausentes por un adaptador mal configurado. | 2026-11-29 | `server/registration-contract.mjs`, `tests/registration-contract.test.mjs` | Técnica (pendiente de revisión del propietario) |
+| ADR-012 | **Antiabuso posterior a la validación:** las solicitudes de forma inválida se rechazan (422) antes de consultar `abuseGuard`; el límite persistente por IP/cuenta es responsabilidad de la infraestructura real. | 2026-11-12 | PR #31 (test «invalid registration never reaches…») | Técnica (heredada de PR #31; revisar al elegir infraestructura) |
+
+## Decisiones pendientes del propietario (bloquean avance real)
+1. **Proveedor de identidad** y lugar de tratamiento de datos (issue #25; condiciona sesión, MFA, recuperación y email transaccional).
+2. **Protección de `main`** (issue #2/#34): PR obligatoria, CI requerida, sin push directo.
+3. **Destino de las ramas/PR antiguos** #24 y #27 (docs de 2026-11-12, posiblemente superadas por #29/#35) y de #36 (README de continuidad, CI verde, sin fusionar).
+4. **Dominio, hosting comercial y dictamen legal** (issues #21, #10; gates 1 y público).
