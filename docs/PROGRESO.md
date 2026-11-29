@@ -182,3 +182,11 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **Verificado en GitHub:** PR #27 implementado por #29 (paleta tinta/metal/papel/acero); PR #24 solo parcialmente superado (README por #35; `SECURITY.md` no).
 - **No ejecutado:** protección de `main` (las herramientas de la sesión no pueden crear reglas de rama; la ejecución es del propietario).
 - **No verificado:** valoraciones de proveedores de identidad frente a documentación, precios y términos vigentes; disponibilidad para Venezuela de cada proveedor.
+
+## Fusión de #36 y #37 y limpieza de PR — 2026-11-29
+- **Integrado:** [#36](https://github.com/medinacaj/digi-firma/pull/36) (`d944b2f`, solo README) y [#37](https://github.com/medinacaj/digi-firma/pull/37) (`0a7a15b`: contratos de registro y sesión, pruebas de aislamiento, ADR-011 a 016, `SECURITY.md`, `AGENTS.md`, memoria y decisiones), ambos squash aprobados por el propietario, con SHA esperado fijado.
+- **Probado:** run #109 del PR (4/4 jobs sobre `94b737f`, que ya incluía `main` con #36) y **run #110 en `main@0a7a15b` (4/4 jobs: `checks`, `database` PostgreSQL 16, `browser` Chromium, `public-package`)**. El árbol de `main` es idéntico a `94b737f`.
+- **Cerrados sin fusionar** (con comentario de motivo; ramas conservadas): #31 (contenido en #37), #24 (README por #35, `SECURITY.md` por #37), #27 (identidad implementada por #29). No quedan PR abiertos.
+- **Desplegado:** nada nuevo; los cambios no forman parte del paquete público de Pages.
+- **No ejecutado:** protección de `main` (sin herramienta en la sesión; pasos en `docs/PROTECCION-MAIN.md`); elección de proveedor de identidad.
+- Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
