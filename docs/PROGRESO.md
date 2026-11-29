@@ -2,7 +2,7 @@
 
 **Fecha de revisión:** 2026-10-25.
 **Mercado confirmado:** Venezuela exclusivamente (`VE`). No se admiten otros países en el alcance del producto.
-**Repositorio:** `medinacaj/app-web-digi-firma`, privado.
+**Repositorio:** `medinacaj/app-web-digi-firma`, privado. *(Dato histórico de 2026-10-25. Corrección 2026-11-29: el repositorio se llama ahora `medinacaj/digi-firma` y su visibilidad es **pública** por decisión posterior documentada, ver ADR-004 en `docs/DECISIONES.md`; GitHub verificado: `visibility: public`.)*
 **Rama principal:** `main`, cambios de PR #12 y #14 fusionados.
 
 ## Confirmado por inspección
@@ -155,3 +155,30 @@ Ver `docs/PUBLICACION-COMERCIAL.md`.
 - Backend comercial, autenticación y firmas reales continúan pendientes.
 
 - Publicación verificada: https://medinacaj.github.io/app-web-digi-firma/app/; los 13 archivos públicos coinciden con el paquete probado. Código fuente en PR #23, con CI aprobado.
+
+## Reanudación y contrato de registro — 2026-11-29
+Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferenciación de estados:
+- **Implementado:** contrato de registro/verificación de correo (`server/registration-contract.mjs`, issue #25) traído desde el PR #31 (merge `530eb8c`) y reforzado con `trustedSource` obligatorio fail-closed (ADR-011). Creados `AGENTS.md`, `docs/MEMORIA_OPERATIVA.md`, `docs/DECISIONES.md`.
+- **Probado (local, `node --test`, Node 22):** base `main` 48/48 → integración 54/54 → corrección 55/55; la prueba nueva falló antes de la corrección. Build público: 17 archivos, sin rastros del contrato. `ci.yml` válido como YAML.
+- **No probado:** jobs `database` y `browser` de CI para esta rama (el workflow no se dispara en ramas `claude/**` sin PR). PR #31 conserva su CI verde previo en `cd22a2f`.
+- **Integrado:** **no**. Cambios solo en la rama de trabajo; PR #31 sigue en borrador y `main` no cambió.
+- **Desplegado:** nada nuevo. Pages: run #5 success (2026-11-26) desde `gh-pages`, build de `main@a706c77`; URL pública no verificada desde este entorno.
+- Corrección documental: el repositorio es público y se llama `digi-firma` (ver nota en el encabezado).
+- Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+## Contrato de sesión y aislamiento — 2026-11-29 (PR #37)
+- **Implementado:** `server/session-contract.mjs` (login, estado de sesión, logout, recuperación y confirmación), `server/contract-common.mjs` (primitivas compartidas) y corrección de `server/api-contract.mjs` (denegación de negocio = `404` uniforme). ADR-013, 014 y 015 en `docs/DECISIONES.md`.
+- **Probado (local, `node --test`, Node 22): 86/86.** 22 pruebas del contrato de sesión, 8 de integración dos personas/dos organizaciones sobre un doble de proveedor solo de prueba, 1 nueva de API que falló antes de la corrección. Mutaciones deliberadas (handle enumerable, sin `trustedSource`, MFA que crea sesión) fueron detectadas. Paquete público: 17 archivos, sin rastros de los contratos.
+- **Probado en CI:** run #104 (`46225114899`) **success en 4/4 jobs** sobre `0ca394a` (`checks`, `database` PostgreSQL 16, `browser` Chromium, `public-package`). El CI de los commits de solo documentación posteriores no se verificó al cierre.
+- **No probado:** invitaciones, MFA, representación de personas jurídicas, E2E desktop/móvil con cuentas reales y revisión de seguridad independiente.
+- **Integrado:** **no**. PR [#37](https://github.com/medinacaj/digi-firma/pull/37) abierto hacia `main`; no fusionado.
+- **Desplegado:** nada. Los contratos no son endpoints y quedan fuera del paquete público.
+- **Hallazgo:** `request:create` permite a un `member` actuar sobre documentos ajenos de su organización que no puede leer; hoy neutralizado por `createPreparedRequest` (exige autoría). Decisión de política pendiente (ver `docs/DECISIONES.md`).
+- Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+## Política de dominio, SECURITY.md y documentos de decisión — 2026-11-29 (PR #37)
+- **Implementado:** `request:create` exige autoría a los `member` (ADR-016), alineado con la política SQL `request_create`; `SECURITY.md` coherente con repositorio público (tomado del PR #24, que no estaba en `main`); `docs/PROTECCION-MAIN.md`; `docs/IDENTIDAD-PROVEEDOR-COMPARATIVA.md`.
+- **Probado (local): 87/87.** La prueba nueva de política falló antes del cambio; una prueba existente de flujo (`createPreparedRequest` sobre documento ajeno) se actualizó de `WorkflowError` a `AccessDenied` —mismo resultado de seguridad, error más temprano— y se añadió un caso de `admin` para conservar la cobertura de `WorkflowError`.
+- **Verificado en GitHub:** PR #27 implementado por #29 (paleta tinta/metal/papel/acero); PR #24 solo parcialmente superado (README por #35; `SECURITY.md` no).
+- **No ejecutado:** protección de `main` (las herramientas de la sesión no pueden crear reglas de rama; la ejecución es del propietario).
+- **No verificado:** valoraciones de proveedores de identidad frente a documentación, precios y términos vigentes; disponibilidad para Venezuela de cada proveedor.

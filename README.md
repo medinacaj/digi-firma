@@ -61,6 +61,9 @@ El CI prueba sintaxis, reglas de alcance de jurisdicción y algunas invariantes 
 - [Normativa Venezuela](docs/LEGAL-VENEZUELA.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Progreso verificable](docs/PROGRESO.md)
+- [Memoria operativa](docs/MEMORIA_OPERATIVA.md) · [Decisiones](docs/DECISIONES.md) · [Instrucciones para agentes](AGENTS.md)
+- [Registro obligatorio](docs/REGISTRO_USUARIOS.md) y [contrato de registro](docs/CONTRATO_REGISTRO_USUARIOS.md)
+- [Protección de `main`](docs/PROTECCION-MAIN.md) · [Comparativa de proveedores de identidad](docs/IDENTIDAD-PROVEEDOR-COMPARATIVA.md)
 
 ## Qué todavía no existe
 

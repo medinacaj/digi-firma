@@ -72,6 +72,27 @@ test("preparación estrictamente sintética; firmas permanecen bloqueadas",async
   assert.equal((await call(handle,{method:"POST",path:path(ORG_A,"prepared-requests"),body:{countryCode:"VE",documentId:DOC_B}})).status,404);
   assert.equal((await call(handle,{method:"POST",path:"/api/v1/signatures"})).status,501);
 });
+test("regla de negocio denegada se ve como inexistente (404), nunca como 500 ni como oráculo de existencia",async()=>{
+  const prepare=(documents)=>{
+    const {handle,saved}=handler({documents});
+    return call(handle,{method:"POST",path:path(ORG_A,"prepared-requests"),body:{countryCode:"VE",documentId:DOC_A}})
+      .then(response=>({response,saved}));
+  };
+  const cases={
+    "documento de otro autor en la misma organización":[{...document,createdBy:"someone_else"}],
+    "documento propio que ya no es borrador":[{...document,status:"configured"}]
+  };
+  for(const [label,documents] of Object.entries(cases)){
+    const {response,saved}=await prepare(documents);
+    assert.equal(response.status,404,label);
+    assert.deepEqual(response.body,{code:"NOT_FOUND"},label);
+    assert.equal(saved.length,0,label);
+  }
+  // Mismo cuerpo que un documento realmente inexistente: no se distinguen.
+  const missing=await prepare([]);
+  const foreignAuthor=await prepare([{...document,createdBy:"someone_else"}]);
+  assert.deepEqual(foreignAuthor.response,missing.response);
+});
 test("un error interno no expone datos de infraestructura",async()=>{
   const {handle}=handler({documents:"invalid"});
   const response=await call(handle);
