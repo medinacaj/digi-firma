@@ -23,7 +23,7 @@ Prototipo web para Venezuela: sitio informativo, panel `/app/` con herramientas 
 
 ## Mapa de GitHub (verificado 2026-11-29)
 - **Issues abiertos:** #1 epic · #2 gobernanza/protección de `main` · #3–#11, #13 backlog producto/seguridad/legal · #21 publicación · #22 SaaS · #25 **P0 registro obligatorio** · #28 marca · #34 auditoría v3.
-- **PR abiertos:** [#37](https://github.com/medinacaj/digi-firma/pull/37) esta entrega (CI run `46225114899` en cola al cerrar la sesión: **resultado desconocido**) · #36 README de continuidad (CI verde, `mergeable: clean`, solo README) · #31 contrato de registro (borrador, base obsoleta; **su contenido ya está en #37**) · #27 marca (docs) y #24 aclaración de Pages (docs), de 2026-11-12, probablemente superadas por #29/#35.
+- **PR abiertos:** [#37](https://github.com/medinacaj/digi-firma/pull/37) esta entrega (**CI run #104 `46225114899`: success, 4/4 jobs** —`checks`, `database` con PostgreSQL 16, `browser` con Chromium y `public-package`— sobre el SHA de código `0ca394a`, verificado el 2026-11-29; los commits posteriores son solo documentación y su CI no estaba verificado al cierre) · #36 README de continuidad (CI verde, `mergeable: clean`, solo README) · #31 contrato de registro (borrador, base obsoleta; **su contenido ya está en #37**) · #27 marca (docs) y #24 aclaración de Pages (docs), de 2026-11-12, probablemente superadas por #29/#35.
 - **Protección de `main`:** ausente (`protected:false`, 2026-11-14). Pendiente del propietario.
 
 ## Última tarea: contratos de registro y sesión (issue #25)
@@ -36,7 +36,7 @@ Prototipo web para Venezuela: sitio informativo, panel `/app/` con herramientas 
 - Criterios del issue #25 cubiertos **por pruebas con doble de proveedor** (no con servicio real): cuenta sin correo verificado y sesión vencida no operan; dos personas y dos organizaciones con denegación cruzada; sesión revocada; recuperación de cuenta. **Siguen sin probar:** invitaciones de firmantes, representación de personas jurídicas, MFA de administradores, E2E desktop/móvil, validación de privacidad y seguridad independiente.
 
 **No verificado / límites:**
-- Los jobs `database` y `browser` de CI no se ejecutaron localmente; para esta rama corren en el PR #37 y su resultado era desconocido al cerrar.
+- `database` y `browser` no se pueden ejecutar localmente; **sí pasaron en CI** sobre `0ca394a` (run #104). El CI de los commits de solo documentación posteriores (`863c38b` y el de este ajuste) no se verificó.
 - Pages en vivo no consultado (host bloqueado desde el contenedor).
 - La revisión de seguridad de los contratos es una autorrevisión; falta revisión humana independiente.
 
@@ -47,7 +47,7 @@ Prototipo web para Venezuela: sitio informativo, panel `/app/` con herramientas 
 4. Gates legales, dominio y hosting comercial (`docs/RELEASE-GATES.md`).
 
 ## Siguiente acción concreta
-1. **Leer el resultado del CI del PR #37** (jobs `checks`, `database`, `browser`, `public-package`) y corregir lo que falle. Si todo está verde, anotarlo aquí con el SHA.
+1. **Confirmar el CI del último commit del PR #37** (solo documentación; el de código `0ca394a` ya está en verde) y atender cualquier comentario de revisión.
 2. **Sin bloqueo del propietario:** `server/invitation-contract.mjs` — invitación de firmantes (issue #25, punto 7): token de un solo uso con caducidad, vinculado al correo invitado, que **no da acceso sin autenticar**; el invitado debe iniciar sesión con la misma dirección y solo accede al expediente autorizado. Mismo patrón (proveedor y antiabuso inyectados, fail-closed, pruebas, integración con el doble de `auth-isolation`). Después, `GET /api/v1/me/organizations`.
 3. **Con decisión del propietario:** elegir proveedor de identidad; resolver PR #31/#36/#24/#27; proteger `main`; decidir la política `request:create`.
 4. Revisar enlaces del README/docs que aún citan `medinacaj/app-web-digi-firma` y la URL de Pages (`…/app-web-digi-firma/`): el repositorio se llama ahora `digi-firma`; confirmar la URL vigente en Settings → Pages.

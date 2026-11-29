@@ -169,7 +169,8 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 ## Contrato de sesión y aislamiento — 2026-11-29 (PR #37)
 - **Implementado:** `server/session-contract.mjs` (login, estado de sesión, logout, recuperación y confirmación), `server/contract-common.mjs` (primitivas compartidas) y corrección de `server/api-contract.mjs` (denegación de negocio = `404` uniforme). ADR-013, 014 y 015 en `docs/DECISIONES.md`.
 - **Probado (local, `node --test`, Node 22): 86/86.** 22 pruebas del contrato de sesión, 8 de integración dos personas/dos organizaciones sobre un doble de proveedor solo de prueba, 1 nueva de API que falló antes de la corrección. Mutaciones deliberadas (handle enumerable, sin `trustedSource`, MFA que crea sesión) fueron detectadas. Paquete público: 17 archivos, sin rastros de los contratos.
-- **No probado:** jobs `database` y `browser` de CI (corren en el PR #37, run `46225114899`, en cola al cierre: resultado desconocido); invitaciones, MFA, representación de personas jurídicas, E2E y revisión de seguridad independiente.
+- **Probado en CI:** run #104 (`46225114899`) **success en 4/4 jobs** sobre `0ca394a` (`checks`, `database` PostgreSQL 16, `browser` Chromium, `public-package`). El CI de los commits de solo documentación posteriores no se verificó al cierre.
+- **No probado:** invitaciones, MFA, representación de personas jurídicas, E2E desktop/móvil con cuentas reales y revisión de seguridad independiente.
 - **Integrado:** **no**. PR [#37](https://github.com/medinacaj/digi-firma/pull/37) abierto hacia `main`; no fusionado.
 - **Desplegado:** nada. Los contratos no son endpoints y quedan fuera del paquete público.
 - **Hallazgo:** `request:create` permite a un `member` actuar sobre documentos ajenos de su organización que no puede leer; hoy neutralizado por `createPreparedRequest` (exige autoría). Decisión de política pendiente (ver `docs/DECISIONES.md`).
