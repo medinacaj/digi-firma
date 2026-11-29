@@ -29,7 +29,7 @@ Prototipo web para Venezuela: sitio informativo, panel `/app/` con herramientas 
 - Revisión del código; hallazgo: sin `trustedSource` el contrato llamaba a `abuseGuard` con `undefined`. **Corregido** (ADR-011) con test que falló antes (rojo) y pasa después (verde).
 - Pruebas locales: línea base `main` 48/48 → con integración 54/54 → con corrección 55/55; `node --check` OK; build público de 17 archivos sin fugas del contrato.
 - Creados `AGENTS.md`, `docs/DECISIONES.md`, esta memoria; `docs/PROGRESO.md`, `docs/CONTRATO_REGISTRO_USUARIOS.md`, README y CI actualizados.
-- Commits: `530eb8c` (merge) más los commits de documentación y corrección de esta sesión (`git log origin/main..HEAD`).
+- Commits en `origin/claude/gallant-johnson-6pk7mh`: `530eb8c` (merge del PR #31), `5b5e6da` (corrección ADR-011 + prueba), `313c2dd` (AGENTS/memoria/decisiones/progreso/CI) y el commit de seguimiento que fija estos SHA (`git log origin/main..HEAD`). Push verificado; **sin PR** (no solicitado).
 
 **No verificado / límites:** los jobs `database` y `browser` de CI no se han ejecutado para esta rama: el workflow solo corre en pushes a `main`, `chore/**`, `feat/**`, `fix/**` y en PR hacia `main`, y `claude/**` no figura. Las pruebas de este ciclo son locales (`node --test`). Pages en vivo no consultado (host bloqueado desde el contenedor).
 
