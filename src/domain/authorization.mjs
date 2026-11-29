@@ -38,7 +38,9 @@ export function canAccess({ actor, resource, action } = {}) {
     case "document:create": return manager || actor.role === "member";
     case "document:read": return manager || author || actor.role === "auditor";
     case "document:manage": return manager || (actor.role === "member" && author);
-    case "request:create": return manager || actor.role === "member";
+    // Alineado con la política SQL request_create: gestores sobre cualquier documento
+    // de su organización; miembros solo sobre documentos propios.
+    case "request:create": return manager || (actor.role === "member" && author);
     case "request:read": return manager || author || actor.role === "auditor";
     case "request:manage": return manager || (actor.role === "member" && author);
     case "audit:read": return manager || actor.role === "auditor";

@@ -24,8 +24,12 @@ test("flujo de preparación crea solamente borrador sintético e inmutable",()=>
 test("bloqueos: origen extranjero, recursos de otro miembro/tenant, estado impropio",()=>{
   assert.throws(()=>createPreparedRequest({actor,document:{...document,countryCode:"CO"}}),AccessDenied);
   assert.throws(()=>createPreparedRequest({actor,document:{...document,tenantId:"org_b"}}),AccessDenied);
-  assert.throws(()=>createPreparedRequest({actor,document:{...document,createdBy:"user_b"}}),WorkflowError);
+  // Un miembro ya no supera la política de dominio sobre un documento de otro autor.
+  assert.throws(()=>createPreparedRequest({actor,document:{...document,createdBy:"user_b"}}),AccessDenied);
   assert.throws(()=>createPreparedRequest({actor,document:{...document,status:"archived"}}),WorkflowError);
+  // Un gestor sí supera la política, pero el flujo exige autoría: defensa en profundidad.
+  const admin={...actor,id:"user_admin",role:"admin"};
+  assert.throws(()=>createPreparedRequest({actor:admin,document:{...document,createdBy:"user_b"}}),WorkflowError);
 });
 test("participantes limitados a referencias ficticias; nunca acepta datos personales",()=>{
   let draft=createPreparedRequest({actor,document});
