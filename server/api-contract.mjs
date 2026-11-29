@@ -1,5 +1,5 @@
-import { canAccess } from "../src/domain/authorization.mjs";
-import { createPreparedRequest } from "../src/domain/request-workflow.mjs";
+import { canAccess, AccessDenied } from "../src/domain/authorization.mjs";
+import { createPreparedRequest, WorkflowError } from "../src/domain/request-workflow.mjs";
 
 // Adaptador de dominio HTTP, NO servidor ejecutable. Requiere verificador de identidad
 // y repositorio confiables, inyectados desde infraestructura aún no implementada.
@@ -87,7 +87,13 @@ export function createApiContract({ verifyBearer, repository } = {}) {
         });
       }
       return reply(405, { code: "METHOD_NOT_ALLOWED" });
-    } catch {
+    } catch (error) {
+      // Una regla de negocio o de acceso denegada (p. ej. documento de otro autor)
+      // se presenta igual que un recurso inexistente: ni 500 ni distinción que
+      // permita sondear qué documentos existen dentro de la organización.
+      if (error instanceof AccessDenied || error instanceof WorkflowError) {
+        return reply(404, { code: "NOT_FOUND" });
+      }
       // No devolver detalles sobre SQL, tokens, documentos o sesiones.
       return reply(500, { code: "INTERNAL_ERROR" });
     }
