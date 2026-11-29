@@ -45,6 +45,10 @@ jobs:
           node --check server/session-contract.mjs
           node --check tests/session-contract.test.mjs
           node --check tests/auth-isolation.test.mjs
+          node --check tests/helpers/identity-world.mjs
+          node --check server/invitation-contract.mjs
+          node --check tests/invitation-contract.test.mjs
+          node --check tests/invitation-isolation.test.mjs
           node --check tests/api-contract.test.mjs
           node --check server/dev.mjs
           node --check tests/demo-store.test.mjs
