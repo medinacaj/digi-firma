@@ -1,6 +1,6 @@
 # Registro obligatorio: contrato de identidad (sin despliegue)
 
-**Estado 2026-11-29:** capa técnica **implementada y probada localmente (55/55 en la suite)**; integrada en la rama de trabajo `claude/gallant-johnson-6pk7mh`, **aún no fusionada en `main`** (PR #31 en borrador) ni desplegada. **No es un servicio de registro público**. No hay proveedor configurado, entregador de email, sesión HTTP ni cuenta comercial real. No expone rutas desde Pages. El usuario confirmó que todos los operadores y firmantes deben **registrarse** antes de usar un expediente real.
+**Estado 2026-11-29:** capas técnicas de **registro** y de **sesión** implementadas y probadas localmente (86/86 en la suite), integradas en la rama de trabajo `claude/gallant-johnson-6pk7mh`; **aún no fusionadas en `main`** ni desplegadas. **No es un servicio de registro público**. No hay proveedor configurado, entregador de email, sesión HTTP ni cuenta comercial real. No expone rutas desde Pages. El usuario confirmó que todos los operadores y firmantes deben **registrarse** antes de usar un expediente real.
 
 ## Implementado en esta fase
 
@@ -17,16 +17,34 @@
 
 **Importante:** el contrato recibe `trustedSource` del futuro adaptador HTTP de confianza, nunca de campos libres del JSON ni de cabeceras proxy sin validar. El código no crea cookies ni emite JWT. Está prohibido conectar directo este objeto a navegador o GitHub Pages; el backend productivo debe seleccionar tecnología, definir protección CSRF/Origin/CORS, sesión `HttpOnly`/`Secure`/SameSite según arquitectura, y perfiles de seguridad.
 
+## Contrato de sesión (2026-11-29)
+
+`server/session-contract.mjs` ofrece `createSessionContract({ identityGateway, abuseGuard })`. Falla al inicializar si falta el antiabuso o cualquiera de los cinco métodos del proveedor (`authenticate`, `resolveSession`, `revokeSession`, `requestRecovery`, `confirmRecovery`). Las primitivas de validación comunes viven en `server/contract-common.mjs`.
+
+| Ruta | Comportamiento | Lo que debe garantizar el proveedor / adaptador |
+|---|---|---|
+| `POST /api/v1/auth/login` | Cuerpo exacto `{email,password}`; `200 AUTHENTICATED` solo con resultado `authenticated` y handle bien formado. Contraseña errónea, cuenta inexistente y `mfa_required` dan el mismo `401 INVALID_CREDENTIALS`. `unverified_email` da `403 EMAIL_NOT_VERIFIED` y nunca crea sesión. Resultado desconocido o malformado: `503`. | `unverified_email` solo tras credenciales correctas; hashing resistente a fuerza bruta; tiempos no distinguibles; sesión de duración limitada |
+| `GET /api/v1/auth/session` | `200 SESSION_ACTIVE` solo si `active===true` y `emailVerified===true`; `403` si el correo no está verificado; cualquier otra cosa `401 NO_SESSION`. No expone usuario, organización ni rol. | Derivar el actor (usuario/organización/rol) de la sesión viva, no de campos del cliente |
+| `POST /api/v1/auth/logout` | `200 LOGGED_OUT`; sin handle válido es idempotente. Si la revocación no se confirma (`true`) responde `503`: nunca se reporta un cierre no confirmado. | Revocación efectiva e inmediata |
+| `POST /api/v1/auth/recovery` | Misma respuesta `202 CHECK_EMAIL` exista o no la cuenta. | Enviar el mensaje solo si procede, sin diferencias observables de tiempo |
+| `POST /api/v1/auth/recovery/confirm` | Cuerpo exacto `{token,newPassword}`, contraseña con la política mínima; `200 PASSWORD_RESET` o `400 RECOVERY_FAILED`. | Token de un solo uso con caducidad y **revocar todas las sesiones previas** al restablecer |
+
+Reglas comunes: cada ruta responde `404` si no existe; se exige `trustedSource` (si falta, `503` antes de tocar nada); la forma inválida se rechaza (`422`) antes de consultar antiabuso o proveedor; las respuestas llevan solo un código estable, `Cache-Control: no-store` y ningún `Set-Cookie`.
+
+**El handle de sesión** viaja solo como propiedad **no enumerable** `sessionHandle` del resultado del login (`JSON.stringify` y la copia con spread no lo incluyen). El adaptador HTTP de confianza debe moverlo a una cookie `HttpOnly`/`Secure`/`SameSite` y proporcionarlo de vuelta como `sessionHandle` validado. El contrato no emite cookies, JWT ni cabeceras de sesión.
+
+**Fuera de este contrato (pendiente):** continuación de MFA (hoy `mfa_required` se trata como denegación, nunca como sesión), invitación de firmantes, `GET /api/v1/me/organizations`, CSRF/Origin/CORS, adaptador HTTP real y proveedor de identidad.
+
 ## Pruebas disponibles
 
-`tests/registration-contract.test.mjs` valida registro no enumerativo, rechazo de registros con país incorrecto, datos extra y contraseñas débiles, ausencia de llamadas al proveedor ante solicitudes inválidas, bloqueo de abuso, error genérico y verificación de correo. Usar `node --test tests/registration-contract.test.mjs` y la suite del repositorio.
+`tests/registration-contract.test.mjs` (7 pruebas), `tests/session-contract.test.mjs` (22) y `tests/auth-isolation.test.mjs` (8, integración de registro + sesión + API con dos personas y dos organizaciones sobre un doble de proveedor solo de prueba) validan registro no enumerativo, rechazo de registros con país incorrecto, datos extra y contraseñas débiles, ausencia de llamadas al proveedor ante solicitudes inválidas, bloqueo de abuso, error genérico y verificación de correo. Ejecutar `node --test` (suite completa).
 
 ## Siguientes pasos para ser funcional
 
 1. Elegir proveedor: condiciones de datos, disponibilidad y residencia pertinentes a Venezuela, costes y soporte de MFA. No elegir sin autorización.
 2. Backend HTTPS con controles de abuse, email delivery, recuperación/revocación y sesión segura. El proveedor debe gestionar hashing y no guardar contraseñas en SQL de producto ni en logs.
 3. Alinear usuarios con `digi.memberships`, impedir elevación entre empresas y probar 2 usuarios/2 organizaciones mediante conexión runtime sin `BYPASSRLS`.
-4. Implementar login, logout, recovery, invitación a firmantes y MFA para administradores; cada acción debe ser revisada contra el modelo de amenazas.
+4. ~~Login, logout y recovery~~ (contrato implementado el 2026-11-29). Falta: invitación a firmantes, continuación de MFA para administradores y adaptador HTTP; cada acción debe ser revisada contra el modelo de amenazas.
 5. Probar E2E, privacidad, legalidad y aprobar publicación por separado. **No habilitar firma real ni certificados por añadir autenticación.**
 
 Referencias: [Issue #25 — Registro obligatorio](https://github.com/medinacaj/app-web-digi-firma/issues/25), [Issue #5 — Identidad](https://github.com/medinacaj/app-web-digi-firma/issues/5), [PR #26 — Vista previa de registro](https://github.com/medinacaj/app-web-digi-firma/pull/26).

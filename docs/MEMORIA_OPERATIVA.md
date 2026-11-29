@@ -1,45 +1,53 @@
 # Memoria operativa — Digi-Firma Venezuela
 
-**Última actualización:** 2026-11-29 · **Repositorio:** `medinacaj/digi-firma` (público) · **Rama de trabajo:** `claude/gallant-johnson-6pk7mh` (parte de `main@279bb52`).
+**Última actualización:** 2026-11-29 · **Repositorio:** `medinacaj/digi-firma` (público) · **Rama de trabajo:** `claude/gallant-johnson-6pk7mh` (parte de `main@279bb52`) · **PR de entrega:** [#37](https://github.com/medinacaj/digi-firma/pull/37), abierto hacia `main`, **sin fusionar**.
 Esta memoria **no sustituye** al estado real: contrastarla siempre con `git`, issues/PR y CI (ver `AGENTS.md`). Términos: *implementado / probado / integrado / desplegado* según `AGENTS.md`.
 
 ## Qué es hoy el producto
-Prototipo web para Venezuela: sitio informativo, panel `/app/` con herramientas locales (SHA-256 de PDF, formatos de cédula/RIF, borradores ficticios en memoria), vista previa estática `/registro/` sin formulario, contratos de backend (autorización multitenant, API sintética, **registro/verificación de correo**), esquema SQL con RLS probado en PostgreSQL efímero de CI. **No hay servicio de firma, usuarios reales, backend productivo ni custodia.**
+Prototipo web para Venezuela: sitio informativo, panel `/app/` con herramientas locales (SHA-256 de PDF, formatos de cédula/RIF, borradores ficticios en memoria), vista previa estática `/registro/` sin formulario, contratos de backend (autorización multitenant, API sintética, **registro, verificación de correo y sesión**), esquema SQL con RLS probado en PostgreSQL efímero de CI. **No hay servicio de firma, usuarios reales, proveedor de identidad, backend productivo ni custodia.**
 
 ## Estado por capa (evidencia)
 | Capacidad | Implementado | Probado | Integrado (`main`) | Desplegado |
 |---|---|---|---|---|
-| Sitio + panel demo + branding | Sí | CI #102 success en `main@279bb52`; 17 archivos de paquete verificados 2026-11-29 | Sí | Pages: run #5 success 2026-11-26 desde `gh-pages` (build de `main@a706c77`). URL pública **no verificada** desde este entorno (host bloqueado) |
+| Sitio + panel demo + branding | Sí | CI #102 success en `main@279bb52`; paquete de 17 archivos verificado 2026-11-29 | Sí | Pages: run #5 success 2026-11-26 desde `gh-pages` (build de `main@a706c77`). URL pública **no verificada** desde este entorno (host bloqueado) |
 | Vista previa `/registro/` (sin captura de datos) | Sí | Smoke Chromium en CI | Sí | Incluida en el paquete de Pages |
-| Contrato de registro y verificación de correo (`server/registration-contract.mjs`) | Sí | Local: 7 pruebas propias, suite total 55/55 (2026-11-29). CI del PR #31 success en `cd22a2f` (sin la corrección ADR-011) | **No** (en rama de trabajo; PR #31 sigue en borrador) | **No** (no es endpoint; excluido del paquete público) |
-| Autorización multitenant VE, API sintética, SQL+RLS | Sí | CI (incl. PostgreSQL 16) | Sí | No (solo laboratorio local/CI) |
-| Login, sesión, logout, recuperación, MFA, invitación de firmantes | **No** | — | — | — |
-| Proveedor de identidad, email transaccional, persistencia de usuarios | **No** (requiere decisión del propietario) | — | — | — |
+| Contrato de registro y verificación de correo | Sí | Local: 7 pruebas. CI del PR #31 success en `cd22a2f` (sin `trustedSource` obligatorio) | **No** (en PR #37) | **No** (no es endpoint; excluido del paquete público) |
+| Contrato de sesión: login, estado, logout, recuperación | Sí | Local: 22 pruebas + 8 de integración dos personas/dos organizaciones; mutaciones deliberadas detectadas | **No** (en PR #37) | **No** |
+| Corrección API: denegación de negocio = 404 uniforme | Sí | Local: 1 prueba nueva (falló antes del cambio) | **No** (en PR #37) | **No** |
+| Autorización multitenant VE, API sintética, SQL+RLS | Sí | CI (incl. PostgreSQL 16) en `main` | Sí | No (solo laboratorio local/CI) |
+| Proveedor de identidad, email transaccional, persistencia de usuarios, adaptador HTTP | **No** (requiere decisión del propietario) | — | — | — |
+| Continuación de MFA, invitación de firmantes, organizaciones del usuario | **No** | — | — | — |
 | Firma electrónica real, certificados, PSC/SUSCERTE, custodia cifrada | **No** (bloqueado por gates) | — | — | — |
+
+**Suite local: 86/86** (`node --test`, Node 22, 2026-11-29): 48 base de `main` + 7 registro + 22 sesión + 8 integración + 1 API.
 
 ## Mapa de GitHub (verificado 2026-11-29)
 - **Issues abiertos:** #1 epic · #2 gobernanza/protección de `main` · #3–#11, #13 backlog producto/seguridad/legal · #21 publicación · #22 SaaS · #25 **P0 registro obligatorio** · #28 marca · #34 auditoría v3.
-- **PR abiertos:** #36 README de continuidad (CI verde, `mergeable: clean`, solo README) · #31 contrato de registro (borrador, base obsoleta `d1bda75`; **su contenido ya está en la rama de trabajo**) · #27 marca (docs) y #24 aclaración de Pages (docs), de 2026-11-12, probablemente superadas por #29/#35.
+- **PR abiertos:** [#37](https://github.com/medinacaj/digi-firma/pull/37) esta entrega (CI run `46225114899` en cola al cerrar la sesión: **resultado desconocido**) · #36 README de continuidad (CI verde, `mergeable: clean`, solo README) · #31 contrato de registro (borrador, base obsoleta; **su contenido ya está en #37**) · #27 marca (docs) y #24 aclaración de Pages (docs), de 2026-11-12, probablemente superadas por #29/#35.
 - **Protección de `main`:** ausente (`protected:false`, 2026-11-14). Pendiente del propietario.
-- **Sin AGENTS.md / MEMORIA / DECISIONES previos:** creados el 2026-11-29 a partir del estado verificable.
 
-## Última tarea trabajada: integrar el contrato de registro (issue #25, PR #31)
-**Hecho el 2026-11-29 (rama `claude/gallant-johnson-6pk7mh`):**
-- Merge sin conflictos de `feat/registration-provider-contract-20261112` → commit `530eb8c` (+209 líneas: contrato, 6 tests, doc de contrato, 2 líneas de CI).
-- Revisión del código; hallazgo: sin `trustedSource` el contrato llamaba a `abuseGuard` con `undefined`. **Corregido** (ADR-011) con test que falló antes (rojo) y pasa después (verde).
-- Pruebas locales: línea base `main` 48/48 → con integración 54/54 → con corrección 55/55; `node --check` OK; build público de 17 archivos sin fugas del contrato.
-- Creados `AGENTS.md`, `docs/DECISIONES.md`, esta memoria; `docs/PROGRESO.md`, `docs/CONTRATO_REGISTRO_USUARIOS.md`, README y CI actualizados.
-- Commits en `origin/claude/gallant-johnson-6pk7mh`: `530eb8c` (merge del PR #31), `5b5e6da` (corrección ADR-011 + prueba), `313c2dd` (AGENTS/memoria/decisiones/progreso/CI) y el commit de seguimiento que fija estos SHA (`git log origin/main..HEAD`). Push verificado; **sin PR** (no solicitado).
+## Última tarea: contratos de registro y sesión (issue #25)
+**Hecho el 2026-11-29 en `claude/gallant-johnson-6pk7mh`:**
+1. Merge del PR #31 (`530eb8c`) + `trustedSource` obligatorio (`5b5e6da`, ADR-011).
+2. Primitivas compartidas en `server/contract-common.mjs` (`15ae340`, ADR-015); registro sin cambio de comportamiento.
+3. `server/session-contract.mjs` + `tests/session-contract.test.mjs` + `tests/auth-isolation.test.mjs` + `ci.yml` (`0db6181`, ADR-013).
+4. `server/api-contract.mjs`: `AccessDenied`/`WorkflowError` → `404` uniforme en vez de `500` (`0ca394a`, ADR-014). Era un defecto menor (oráculo de existencia dentro del tenant), no una escalada: no se guardaba ninguna solicitud.
+5. Documentación: `AGENTS.md`, esta memoria, `DECISIONES.md`, `PROGRESO.md`, `CONTRATO_REGISTRO_USUARIOS.md`, `REGISTRO_USUARIOS.md` y README (`313c2dd`, `10716ac` y el commit de documentación de este cierre; ver `git log origin/main..HEAD`).
+- Criterios del issue #25 cubiertos **por pruebas con doble de proveedor** (no con servicio real): cuenta sin correo verificado y sesión vencida no operan; dos personas y dos organizaciones con denegación cruzada; sesión revocada; recuperación de cuenta. **Siguen sin probar:** invitaciones de firmantes, representación de personas jurídicas, MFA de administradores, E2E desktop/móvil, validación de privacidad y seguridad independiente.
 
-**No verificado / límites:** los jobs `database` y `browser` de CI no se han ejecutado para esta rama: el workflow solo corre en pushes a `main`, `chore/**`, `feat/**`, `fix/**` y en PR hacia `main`, y `claude/**` no figura. Las pruebas de este ciclo son locales (`node --test`). Pages en vivo no consultado (host bloqueado desde el contenedor).
+**No verificado / límites:**
+- Los jobs `database` y `browser` de CI no se ejecutaron localmente; para esta rama corren en el PR #37 y su resultado era desconocido al cerrar.
+- Pages en vivo no consultado (host bloqueado desde el contenedor).
+- La revisión de seguridad de los contratos es una autorrevisión; falta revisión humana independiente.
 
-## Bloqueos reales
-1. Elegir **proveedor de identidad** (ADR-005/009): sin él no se puede conectar el contrato ni implementar login/sesión reales.
-2. **Protección de `main`**, fusión/cierre de PR #31, #36, #24, #27: decisión del propietario.
-3. CI de esta rama: requiere abrir PR o renombrar la rama a `feat/**`/`fix/**` (decisión del propietario; no se creó PR).
-4. Gates legales, dominio y hosting comercial (ver `docs/RELEASE-GATES.md`).
+## Bloqueos reales (requieren al propietario)
+1. **Proveedor de identidad** (ADR-005/009): sin él no hay login real, MFA, email transaccional ni persistencia.
+2. **Fusión de #37**, destino de #31/#36/#24/#27 y **protección de `main`** (issue #2/#34).
+3. **Política `request:create`** del dominio (hallazgo en `docs/DECISIONES.md`).
+4. Gates legales, dominio y hosting comercial (`docs/RELEASE-GATES.md`).
 
 ## Siguiente acción concreta
-1. **Sin bloqueo del propietario:** implementar `server/session-contract.mjs` — login, estado de sesión, logout y recuperación como handlers puros con `identityGateway` y `abuseGuard` inyectados, fail-closed, respuestas no enumerativas, sin cookies/JWT, con pruebas (mismo patrón y límites que `registration-contract`), y añadirlo a `ci.yml` y a `docs/CONTRATO_REGISTRO_USUARIOS.md`. Después: prueba de aislamiento 2 usuarios / 2 organizaciones sobre `src/domain/authorization.mjs` (criterio de aceptación de #25).
-2. **Con decisión del propietario:** abrir PR de esta rama hacia `main` (o indicar rama `feat/**`) para que corra el CI completo, y resolver la suerte de #31/#24/#27/#36.
-3. Revisar enlaces del README/docs que aún citan `medinacaj/app-web-digi-firma` y la URL de Pages `…/app-web-digi-firma/` (el repositorio se llama ahora `digi-firma`; la URL vigente de Pages debe confirmarse en Settings → Pages).
+1. **Leer el resultado del CI del PR #37** (jobs `checks`, `database`, `browser`, `public-package`) y corregir lo que falle. Si todo está verde, anotarlo aquí con el SHA.
+2. **Sin bloqueo del propietario:** `server/invitation-contract.mjs` — invitación de firmantes (issue #25, punto 7): token de un solo uso con caducidad, vinculado al correo invitado, que **no da acceso sin autenticar**; el invitado debe iniciar sesión con la misma dirección y solo accede al expediente autorizado. Mismo patrón (proveedor y antiabuso inyectados, fail-closed, pruebas, integración con el doble de `auth-isolation`). Después, `GET /api/v1/me/organizations`.
+3. **Con decisión del propietario:** elegir proveedor de identidad; resolver PR #31/#36/#24/#27; proteger `main`; decidir la política `request:create`.
+4. Revisar enlaces del README/docs que aún citan `medinacaj/app-web-digi-firma` y la URL de Pages (`…/app-web-digi-firma/`): el repositorio se llama ahora `digi-firma`; confirmar la URL vigente en Settings → Pages.
