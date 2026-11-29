@@ -175,3 +175,10 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **Desplegado:** nada. Los contratos no son endpoints y quedan fuera del paquete público.
 - **Hallazgo:** `request:create` permite a un `member` actuar sobre documentos ajenos de su organización que no puede leer; hoy neutralizado por `createPreparedRequest` (exige autoría). Decisión de política pendiente (ver `docs/DECISIONES.md`).
 - Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+## Política de dominio, SECURITY.md y documentos de decisión — 2026-11-29 (PR #37)
+- **Implementado:** `request:create` exige autoría a los `member` (ADR-016), alineado con la política SQL `request_create`; `SECURITY.md` coherente con repositorio público (tomado del PR #24, que no estaba en `main`); `docs/PROTECCION-MAIN.md`; `docs/IDENTIDAD-PROVEEDOR-COMPARATIVA.md`.
+- **Probado (local): 87/87.** La prueba nueva de política falló antes del cambio; una prueba existente de flujo (`createPreparedRequest` sobre documento ajeno) se actualizó de `WorkflowError` a `AccessDenied` —mismo resultado de seguridad, error más temprano— y se añadió un caso de `admin` para conservar la cobertura de `WorkflowError`.
+- **Verificado en GitHub:** PR #27 implementado por #29 (paleta tinta/metal/papel/acero); PR #24 solo parcialmente superado (README por #35; `SECURITY.md` no).
+- **No ejecutado:** protección de `main` (las herramientas de la sesión no pueden crear reglas de rama; la ejecución es del propietario).
+- **No verificado:** valoraciones de proveedores de identidad frente a documentación, precios y términos vigentes; disponibilidad para Venezuela de cada proveedor.
