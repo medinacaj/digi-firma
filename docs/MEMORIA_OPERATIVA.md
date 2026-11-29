@@ -18,14 +18,14 @@ Prototipo web para Venezuela: sitio informativo, panel `/app/` con herramientas 
 | Proveedor de identidad, email transaccional, persistencia de usuarios, adaptador HTTP | **No** (decisión del propietario) | — | — | — |
 | Continuación de MFA | **No** | — | — | — |
 | Firma electrónica real, certificados, PSC/SUSCERTE, custodia cifrada | **No** (bloqueado por gates) | — | — | — |
-| Protección de `main` | Documentada (`docs/PROTECCION-MAIN.md`) | — | — | **No aplicada** (ejecución del propietario) |
+| Protección de `main` (ruleset `protect-main`, ADR-010) | Sí: **aplicada por el propietario el 2026-11-29** | **Verificación efectiva pendiente** (siguiente PR: `blocked` → `clean`) | No aplica | Aplicada. Vista en capturas: borrado, force push y PR obligatoria (0 aprobaciones); las 4 revisiones automáticas, según el propietario y sin captura |
 
 **Suite local: 130/130** (`node --test`, Node 22): 114 de `main` + 11 de organizaciones + 5 de integración de organizaciones. **CI de `main@b625a24` (114 pruebas): run #112, 4/4 jobs success** (`checks`, `database` PostgreSQL 16, `browser` Chromium, `public-package`).
 
 ## Mapa de GitHub (verificado 2026-11-29)
 - **PR abiertos: ninguno.** Fusionados el 2026-11-29 con aprobación del propietario, todos squash con SHA esperado fijado y CI 4/4 previo: #36 (`d944b2f`, README), #37 (`0a7a15b`, contratos de registro/sesión + continuidad) y #38 (`b625a24`, invitación de firmantes + memoria). **Cerrados sin fusionar**, con comentario de motivo: #31 (su contenido está en #37), #24 (README cubierto por #35; `SECURITY.md` llevado a #37) y #27 (identidad implementada por #29). Las ramas de #24, #27 y #31 se conservan.
 - **Issues abiertos (17, sin cambios):** #1 epic · #2 gobernanza/protección de `main` · #3–#11, #13 backlog · #21 publicación · #22 SaaS · #25 **P0 registro obligatorio** · #28 marca · #34 auditoría v3. No se comentaron ni cerraron issues en esta sesión.
-- **Protección de `main`:** sin aplicar (último estado verificado `protected:false`, 2026-11-14); las herramientas de la sesión no crean reglas de rama.
+- **Protección de `main`:** aplicada (ver tabla y `docs/PROTECCION-MAIN.md`). **Corrección de mi nota anterior:** decía «sin aplicar» a partir de una comprobación del 2026-11-14 que no reverifiqué; el 2026-11-29 la API ya mostraba `protected: true` (regla de solo dos casillas) y el propietario añadió después PR obligatoria y revisiones automáticas. Desde la sesión solo se ve `protected: true`, no las reglas.
 
 ## Criterios del issue #25: qué está cubierto y con qué
 Cubiertos **solo con un doble de proveedor en memoria** (`tests/helpers/identity-world.mjs`, no con servicio real): cuenta sin correo verificado y sesión vencida no operan; dos personas y dos organizaciones con denegación cruzada en ambos sentidos; sesión revocada; recuperación que revoca sesiones previas; tokens de un solo uso; no-toma de cuenta por re-registro; invitaciones de firmantes (una invitación no concede acceso por sí sola ni pertenencia a la organización). El listado de organizaciones del usuario tiene contrato y pruebas (rama de trabajo). **Sin cubrir:** representación de personas jurídicas, MFA de administradores, incorporación de miembros a una organización por invitación, E2E desktop/móvil con cuentas reales, validación de privacidad y seguridad independiente. No cerrar el issue.
@@ -38,11 +38,10 @@ Cubiertos **solo con un doble de proveedor en memoria** (`tests/helpers/identity
 
 ## Bloqueos reales (requieren al propietario)
 1. **Elegir proveedor de identidad** (ADR-005/009): sin él no hay login real, MFA, email transaccional ni persistencia. Insumo: `docs/IDENTIDAD-PROVEEDOR-COMPARATIVA.md` (valoraciones sin contrastar con documentación vigente; requiere revisión legal sobre residencia y disponibilidad para Venezuela).
-2. **Aplicar la protección de `main`** en Settings (ADR-010; `docs/PROTECCION-MAIN.md`, ~2 min).
-3. Gates legales, dominio, hosting comercial y marca definitiva (`docs/RELEASE-GATES.md`, issues #10, #21, #28).
+2. Gates legales, dominio, hosting comercial y marca definitiva (`docs/RELEASE-GATES.md`, issues #10, #21, #28).
 
 ## Siguiente acción concreta
-1. **Con visto bueno del propietario:** abrir PR de `claude/gallant-johnson-6pk7mh` hacia `main` (contrato de organizaciones + esta memoria) y fusionar solo con los 4 jobs del CI en verde.
+1. **Con visto bueno del propietario:** abrir PR de `claude/gallant-johnson-6pk7mh` hacia `main` (contrato de organizaciones + esta memoria) y fusionar solo con los 4 jobs del CI en verde. Servirá además de **prueba real de la protección de `main`**: el PR debe verse `blocked` mientras corren las revisiones y `clean` al terminar.
 2. **Conviene detenerse antes de construir más contratos:** lo que queda a nivel de contrato (continuación de MFA, adaptador HTTP con cookie `HttpOnly`/CSRF, incorporación de miembros a una organización, representación de personas jurídicas) **depende del proveedor de identidad y del hosting**. Diseñarlo sin esas decisiones es especular. Retomar tras decidirlos.
-3. **Con decisión del propietario:** elegir proveedor y, con él, una prueba de concepto del `identityGateway` real contra `tests/auth-isolation.test.mjs` y `tests/invitation-isolation.test.mjs` en un entorno desechable y sin datos reales; aplicar la protección de `main`.
+3. **Con decisión del propietario:** elegir proveedor y, con él, una prueba de concepto del `identityGateway` real contra `tests/auth-isolation.test.mjs` y `tests/invitation-isolation.test.mjs` en un entorno desechable y sin datos reales.
 4. Corregir los enlaces a `app-web-digi-firma` y confirmar la URL vigente de Pages (Settings → Pages) cuando el propietario pueda comprobarla.

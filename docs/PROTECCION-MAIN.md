@@ -1,6 +1,6 @@
 # Protección de `main` — configuración recomendada
 
-**Estado (2026-11-29):** aprobada por el propietario; **ejecución pendiente**. Las herramientas de la sesión de desarrollo no permiten crear reglas de rama, así que debe aplicarla una persona con permisos de administración en GitHub. Verificado por última vez el 2026-11-14: `main` responde `protected: false` (issues #2 y #34). Hasta aplicarla, `CODEOWNERS` es solo una sugerencia de revisión.
+**Estado (2026-11-29): aplicada por el propietario; verificación efectiva pendiente.** Ruleset `protect-main` en GitHub (Settings → Rules → Rulesets). **Visto en capturas del propietario:** Enforcement `Active`, lista de bypass vacía, objetivo `Default` (aplica solo a `main`), y marcadas *Restrict deletions*, *Block force pushes* y *Require a pull request before merging* (0 aprobaciones; métodos Merge, Squash y Rebase permitidos). En la última captura *Require status checks to pass* aparecía **sin marcar**; el propietario informó después que lo completó (`checks`, `database`, `browser`, `public-package`), **sin captura posterior**. Desde la sesión de desarrollo solo se ve `protected: true` en la API de ramas, que no distingue qué reglas hay. **Corrección:** las versiones anteriores de este documento y de la memoria decían «sin aplicar» a partir de una nota del 2026-11-14 que no se reverificó; el 2026-11-29 la API ya mostraba `protected: true` con una regla de solo dos casillas (borrado y force push), es decir, **sin** exigir solicitudes de revisión ni revisiones automáticas.
 
 ## Pasos (Settings → Rules → Rulesets → New branch ruleset)
 1. **Nombre:** `proteger-main` · **Enforcement:** Active · **Target:** rama por defecto (`main`).
@@ -19,6 +19,6 @@
 - GitHub solo ofrece como «required» los checks que se hayan ejecutado recientemente en el repositorio; los cuatro corren en cada PR hacia `main` y en cada push a `main`, ver el workflow.
 - Tras aplicar la regla, comprobar con un PR de prueba que (a) no se puede empujar directo a `main`, (b) no se puede fusionar con un job en rojo y (c) sí se puede fusionar con todo en verde.
 - Los despliegues de Pages salen de la rama `gh-pages`, que **no** queda cubierta por esta regla. Valorar una segunda regla para `gh-pages` (restringir quién empuja) sin romper el despliegue actual; no cambiar Pages ni permisos sin decisión expresa (ADR-004).
-- Esta regla no sustituye la revisión humana ni el resto de puertas de `docs/RELEASE-GATES.md` (Gate 0 sigue incompleto hasta aplicarla y auditar accesos).
+- Esta regla no sustituye la revisión humana ni el resto de puertas de `docs/RELEASE-GATES.md` (Gate 0 sigue incompleto hasta verificar la regla en un PR real y auditar accesos).
 
-Al aplicarla, registrar fecha y evidencia (captura o respuesta de `GET /repos/{owner}/{repo}/branches/main` con `protected: true`) en `docs/PROGRESO.md` y marcar ADR-010 como ejecutada.
+**Verificación efectiva (pendiente):** en el siguiente PR hacia `main`, GitHub debe mostrar `mergeable_state: blocked` mientras corren las revisiones y `clean` solo cuando las cuatro terminen en verde, y las cuatro deben aparecer como *Required*. Cuando ocurra, anotarlo en `docs/PROGRESO.md`. Los pasos de arriba quedan como referencia para reproducir o restaurar la regla.
