@@ -44,7 +44,7 @@ La invitación no da acceso al documento sin autenticación. El destinatario deb
 | Contexto de organización | `GET /api/v1/me/organizations` | Usuario verificado; organizaciones autorizadas |
 | Invitación | Flujo de invitación vinculado al usuario | Token expirado/consumido se rechaza, permisos mínimos |
 
-**Advertencia:** son contratos de producto y no endpoints disponibles. Registro, verificación de correo, login, estado de sesión, logout y recuperación ya existen como **handlers puros con proveedor inyectado** (ver [CONTRATO_REGISTRO_USUARIOS.md](CONTRATO_REGISTRO_USUARIOS.md)); organizaciones del usuario e invitaciones siguen sin implementar y MFA no tiene continuación. La forma exacta (incluyendo protección CSRF, cookies/tokens y límites) se ajustará al proveedor y al análisis de amenazas.
+**Advertencia:** son contratos de producto y no endpoints disponibles. Registro, verificación de correo, login, estado de sesión, logout y recuperación ya existen como **handlers puros con proveedor inyectado** (ver [CONTRATO_REGISTRO_USUARIOS.md](CONTRATO_REGISTRO_USUARIOS.md)); la invitación de firmantes tiene contrato (rama de trabajo, no integrado); las organizaciones del usuario siguen sin implementar y MFA no tiene continuación. La forma exacta (incluyendo protección CSRF, cookies/tokens y límites) se ajustará al proveedor y al análisis de amenazas.
 
 ## Fases y evidencias
 

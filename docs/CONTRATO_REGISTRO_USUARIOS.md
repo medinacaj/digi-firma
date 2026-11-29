@@ -1,6 +1,6 @@
 # Registro obligatorio: contrato de identidad (sin despliegue)
 
-**Estado 2026-11-29:** capas técnicas de **registro** y de **sesión** implementadas y probadas localmente (86/86 en la suite), integradas en la rama de trabajo `claude/gallant-johnson-6pk7mh`; **aún no fusionadas en `main`** ni desplegadas. **No es un servicio de registro público**. No hay proveedor configurado, entregador de email, sesión HTTP ni cuenta comercial real. No expone rutas desde Pages. El usuario confirmó que todos los operadores y firmantes deben **registrarse** antes de usar un expediente real.
+**Estado 2026-11-29:** contratos de **registro**, **sesión** e **invitación de firmantes** implementados y probados localmente (114/114 en la suite). Registro y sesión están en `main` (PR #37, CI 4/4 en verde); el de invitación está en la rama de trabajo `claude/gallant-johnson-6pk7mh`, **aún no integrado** ni desplegado. **No es un servicio de registro público**.
 
 ## Implementado en esta fase
 
@@ -33,18 +33,31 @@ Reglas comunes: cada ruta responde `404` si no existe; se exige `trustedSource` 
 
 **El handle de sesión** viaja solo como propiedad **no enumerable** `sessionHandle` del resultado del login (`JSON.stringify` y la copia con spread no lo incluyen). El adaptador HTTP de confianza debe moverlo a una cookie `HttpOnly`/`Secure`/`SameSite` y proporcionarlo de vuelta como `sessionHandle` validado. El contrato no emite cookies, JWT ni cabeceras de sesión.
 
-**Fuera de este contrato (pendiente):** continuación de MFA (hoy `mfa_required` se trata como denegación, nunca como sesión), invitación de firmantes, `GET /api/v1/me/organizations`, CSRF/Origin/CORS, adaptador HTTP real y proveedor de identidad.
+**Fuera de este contrato (pendiente):** continuación de MFA (hoy `mfa_required` se trata como denegación, nunca como sesión), `GET /api/v1/me/organizations`, CSRF/Origin/CORS, adaptador HTTP real y proveedor de identidad.
+
+## Contrato de invitación de firmantes (2026-11-29, rama de trabajo)
+
+`server/invitation-contract.mjs` ofrece `createInvitationContract({ identityGateway, invitationGateway, repository, resolveActor, abuseGuard })`. Falla al inicializar si falta cualquiera de las dependencias. Una invitación **nunca concede acceso por sí sola**.
+
+| Ruta | Comportamiento | Lo que debe garantizar el proveedor / adaptador |
+|---|---|---|
+| `POST /api/v1/organizations/{org}/requests/{request}/invitations` | Cuerpo exacto `{inviteeEmail}`. Exige sesión; el actor sale **solo** de `resolveActor` (sesión verificada), nunca de la petición. Organización ajena, solicitud inexistente, ajena, de otro autor (si es `member`), cancelada, firmada o fuera de VE: el **mismo `404`**. Gestores (`owner`/`admin`) pueden invitar en cualquier solicitud de su organización. Respuesta única `202 INVITATION_SENT`, sin revelar si el correo ya tiene cuenta. Antiabuso por origen **y** por invitador (`subject`). | Generar, guardar (con hash), caducar y enviar el token; no devolverlo ni registrarlo; limitar envíos por destinatario |
+| `POST /api/v1/invitations/redeem` | Cuerpo exacto `{token}`. Exige sesión **activa y con correo verificado** (si no, `401`/`403` sin consultar la invitación). Desconocida, caducada, usada o de otra dirección: el mismo `400 INVALID_INVITATION`. | Token de un solo uso y con caducidad; comprobar que el correo verificado **de la sesión** es el invitado; **no consumir el token** ante una dirección equivocada; conceder acceso **solo a esa solicitud**, nunca pertenencia a la organización |
+
+Reglas comunes: `trustedSource` obligatorio (si falta, `503` antes de tocar nada), forma inválida rechazada con `422` antes de antiabuso o proveedor, respuestas con un código estable, `Cache-Control: no-store` y sin `Set-Cookie`. Los identificadores `organizationId`, `requestId` e `invitedBy` que recibe el proveedor se derivan del actor y del repositorio, no del cliente.
+
+**Importante:** el dominio actual solo admite participantes sintéticos (`demo_*`) en solicitudes preparadas y la firma real está bloqueada; este contrato resuelve únicamente la **frontera de acceso** de las invitaciones. Conectarlo a firmas reales exige los gates de `docs/RELEASE-GATES.md`.
 
 ## Pruebas disponibles
 
-`tests/registration-contract.test.mjs` (7 pruebas), `tests/session-contract.test.mjs` (22) y `tests/auth-isolation.test.mjs` (8, integración de registro + sesión + API con dos personas y dos organizaciones sobre un doble de proveedor solo de prueba) validan registro no enumerativo, rechazo de registros con país incorrecto, datos extra y contraseñas débiles, ausencia de llamadas al proveedor ante solicitudes inválidas, bloqueo de abuso, error genérico y verificación de correo. Ejecutar `node --test` (suite completa).
+`tests/registration-contract.test.mjs` (7 pruebas), `tests/session-contract.test.mjs` (22), `tests/invitation-contract.test.mjs` (19), y las de integración `tests/auth-isolation.test.mjs` (8) e `tests/invitation-isolation.test.mjs` (8), que usan el doble de proveedor solo de prueba de `tests/helpers/identity-world.mjs`, validan registro no enumerativo, rechazo de registros con país incorrecto, datos extra y contraseñas débiles, ausencia de llamadas al proveedor ante solicitudes inválidas, bloqueo de abuso, error genérico y verificación de correo. Ejecutar `node --test` (suite completa).
 
 ## Siguientes pasos para ser funcional
 
 1. Elegir proveedor: condiciones de datos, disponibilidad y residencia pertinentes a Venezuela, costes y soporte de MFA. No elegir sin autorización.
 2. Backend HTTPS con controles de abuse, email delivery, recuperación/revocación y sesión segura. El proveedor debe gestionar hashing y no guardar contraseñas en SQL de producto ni en logs.
 3. Alinear usuarios con `digi.memberships`, impedir elevación entre empresas y probar 2 usuarios/2 organizaciones mediante conexión runtime sin `BYPASSRLS`.
-4. ~~Login, logout y recovery~~ (contrato implementado el 2026-11-29). Falta: invitación a firmantes, continuación de MFA para administradores y adaptador HTTP; cada acción debe ser revisada contra el modelo de amenazas.
+4. ~~Login, logout y recovery~~ (contrato implementado el 2026-11-29). ~~Invitación de firmantes~~ (contrato implementado el 2026-11-29, rama de trabajo). Falta: continuación de MFA para administradores, `GET /api/v1/me/organizations` y adaptador HTTP; cada acción debe ser revisada contra el modelo de amenazas.
 5. Probar E2E, privacidad, legalidad y aprobar publicación por separado. **No habilitar firma real ni certificados por añadir autenticación.**
 
 Referencias: [Issue #25 — Registro obligatorio](https://github.com/medinacaj/app-web-digi-firma/issues/25), [Issue #5 — Identidad](https://github.com/medinacaj/app-web-digi-firma/issues/5), [PR #26 — Vista previa de registro](https://github.com/medinacaj/app-web-digi-firma/pull/26).

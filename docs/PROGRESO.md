@@ -190,3 +190,10 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **Desplegado:** nada nuevo; los cambios no forman parte del paquete público de Pages.
 - **No ejecutado:** protección de `main` (sin herramienta en la sesión; pasos en `docs/PROTECCION-MAIN.md`); elección de proveedor de identidad.
 - Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+## Contrato de invitación de firmantes — 2026-11-29 (rama de trabajo, sin PR)
+- **Implementado:** `server/invitation-contract.mjs` (crear invitación y canjearla; ADR-017), helper de pruebas `tests/helpers/identity-world.mjs` (extraído de `auth-isolation`, ampliado con solicitudes e invitaciones) y los archivos en el CI.
+- **Probado (local, `node --test`, Node 22): 114/114.** 19 pruebas unitarias y 8 de integración, escritas antes que el código (rojo → verde). Mutaciones: cinco roturas unitarias detectadas; quitar **una** capa redundante no rompe la integración (la capa vecina la compensa; la cubren las unitarias) pero quitar **ambas** a la vez sí. Dos fallos durante el desarrollo fueron errores de la propia prueba (UUID solo con dígitos; código esperado `400` en vez de `401`), corregidos sin tocar el contrato. Paquete público: 17 archivos, sin rastros.
+- **No probado:** CI de GitHub para este código (`database`, `browser`); revisión de seguridad independiente; MFA, organizaciones del usuario y representación de personas jurídicas.
+- **Integrado / Desplegado:** no / no. La rama no tiene PR abierto; abrirlo requiere visto bueno del propietario.
+- Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
