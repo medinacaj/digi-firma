@@ -48,3 +48,7 @@ Cubiertos **solo con un doble de proveedor en memoria** (`tests/auth-isolation.t
 2. **Sin bloqueo del propietario:** `GET /api/v1/me/organizations` (contrato con el mismo patrón y prueba roja previa) y, después, el diseño de la continuación de MFA a nivel de contrato (la implementación real depende del proveedor).
 3. **Con decisión del propietario:** elegir proveedor y, con él, una prueba de concepto del `identityGateway` real contra `tests/auth-isolation.test.mjs` en un entorno desechable y sin datos reales; aplicar la protección de `main`.
 4. Corregir los enlaces a `app-web-digi-firma` y confirmar la URL vigente de Pages (Settings → Pages) cuando el propietario pueda comprobarla.
+
+### 04/12/2026 · Comparación local DEMO (#34)
+El resultado anterior se invalida al editar la huella esperada; Enter y el botón usan el mismo formulario local, sin navegación ni envío. Los errores se anuncian como estado y el campo marca su valor inválido. Reproducción y verificación con PDF sintético en Chromium (320/390/768/1440 px). No se tocó el PR #41 ni se integró/desplegó.
+**Siguiente acción del bloque:** revisar el PR de comparación local y verificar CI del SHA remoto. Mantener cerradas las puertas de firma real y publicación.

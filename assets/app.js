@@ -190,9 +190,18 @@ const pdfHashButton = document.getElementById("pdf-hash");
 const hashOutput = document.getElementById("hash-result");
 const hashStatus = document.getElementById("hash-status");
 const hashExpected = document.getElementById("hash-expected");
+const hashCompareForm = document.getElementById("hash-compare-form");
 const hashCompare = document.getElementById("hash-compare");
 const compareStatus = document.getElementById("hash-compare-status");
 let currentPdfHash = null;
+let comparisonShown = false;
+function resetHashComparison() {
+  hashExpected.removeAttribute("aria-invalid");
+  if (!comparisonShown) return;
+  comparisonShown = false;
+  compareStatus.textContent = "Pulsa Comparar para obtener un resultado actualizado.";
+}
+hashExpected.addEventListener("input", resetHashComparison);
 pdfLocal.addEventListener("change", () => {
   const file = pdfLocal.files?.[0];
   currentPdfHash = null;
@@ -200,7 +209,7 @@ pdfLocal.addEventListener("change", () => {
   hashCompare.disabled = true;
   pdfHashButton.disabled = !file;
   hashStatus.textContent = file ? "Archivo seleccionado. El cálculo será local." : "Selecciona un archivo.";
-  compareStatus.textContent = "Compara huellas, no firmas electrónicas.";
+  resetHashComparison();
 });
 pdfHashButton.addEventListener("click", async () => {
   const file = pdfLocal.files?.[0];
@@ -221,12 +230,17 @@ pdfHashButton.addEventListener("click", async () => {
     pdfLocal.value = "";
   }
 });
-hashCompare.addEventListener("click", () => {
+hashCompareForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!currentPdfHash || hashCompare.disabled) return;
+  comparisonShown = true;
+  hashExpected.removeAttribute("aria-invalid");
   try {
     compareStatus.textContent = compareSha256(currentPdfHash, hashExpected.value)
       ? "Huellas iguales. Esto no prueba identidad ni firma electrónica."
       : "Huellas diferentes. Los archivos podrían no ser idénticos.";
   } catch (error) {
+    if (error instanceof LocalPdfError) hashExpected.setAttribute("aria-invalid", "true");
     compareStatus.textContent = error instanceof LocalPdfError ? error.message : "Error de comparación.";
   }
 });
