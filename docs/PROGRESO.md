@@ -197,3 +197,8 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **No probado:** CI de GitHub para este código (`database`, `browser`); revisión de seguridad independiente; MFA, organizaciones del usuario y representación de personas jurídicas.
 - **Integrado / Desplegado:** no / no. La rama no tiene PR abierto; abrirlo requiere visto bueno del propietario.
 - Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+## 2026-12-04 · Navegación por teclado en la demo (#34 / #21)
+- **Implementado (rama):** destinos enfocables, salto al contenido y continuidad del foco al cerrar el menú móvil por selección o Escape. Clics modificados y enlaces de ruta completa conservan comportamiento nativo.
+- **Probado:** tres regresiones fallan en `main@232173e` y pasan con el candidato; suite 117/117. Chromium local en cinco anchos, desde la portada del paquete público de 17 archivos. La URL de Pages actual dio HTTP 200.
+- **Integrado / desplegado:** no. Falta revisión del PR y comprobación externa en dispositivo físico; no se cambia configuración ni se activa firma real.
