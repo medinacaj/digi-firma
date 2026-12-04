@@ -77,11 +77,12 @@
         </div>
         <p id="hash-status" role="status" aria-live="polite" class="demo-feedback">Selecciona un archivo para comenzar.</p>
         <div class="hash-display"><label for="hash-result">SHA-256 calculado</label><output id="hash-result">Sin cálculo</output></div>
-        <div class="demo-form hash-form">
+        <form id="hash-compare-form" class="demo-form hash-form">
           <label for="hash-expected">SHA-256 esperado (opcional)</label>
-          <input id="hash-expected" type="text" inputmode="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="64 caracteres hexadecimales">
-          <button type="button" id="hash-compare" disabled>Comparar</button>
-        </div>
+          <input id="hash-expected" type="text" inputmode="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="64 caracteres hexadecimales" aria-describedby="hash-compare-help">
+          <button type="submit" id="hash-compare" disabled>Comparar</button>
+        </form>
+        <p id="hash-compare-help" class="panel-description">La comparación no valida identidad ni firma electrónica.</p>
         <p id="hash-compare-status" class="demo-feedback" role="status" aria-live="polite">Compara huellas, no firmas electrónicas.</p>
       </article>
     </section>

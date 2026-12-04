@@ -197,3 +197,8 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **No probado:** CI de GitHub para este código (`database`, `browser`); revisión de seguridad independiente; MFA, organizaciones del usuario y representación de personas jurídicas.
 - **Integrado / Desplegado:** no / no. La rama no tiene PR abierto; abrirlo requiere visto bueno del propietario.
 - Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+### 04/12/2026 · Accesibilidad y estado de comparación DEMO (#34)
+- **Implementado:** formulario semántico, Enter y botón equivalentes, reinicio del resultado al modificar la huella esperada, estado de error accesible.
+- **Probado:** Chromium por HTTP local con PDF sintético, 320/390/768/1440 px; fallo anterior confirmado y cambio verificado. Regresión de contrato incluida en la suite Node.
+- **Integrado / desplegado:** no. Revisión y CI oficial pendientes. No se activó la firma ni se modificó Pages.

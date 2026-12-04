@@ -27,3 +27,6 @@ Cada decisión indica fuente verificable y estado. «Confirmada» = tomada por e
 2. **Aplicar la protección de `main`** en GitHub (ADR-010; `docs/PROTECCION-MAIN.md`).
 3. **Dominio, hosting comercial y dictamen legal** (issues #21, #10; gates 1 y público).
 4. **Marca comercial definitiva** (issue #28 sigue abierto; la identidad visual implementada sigue la propuesta del PR #27, que no incluía colores de alerta ni tipografía Manrope).
+
+### 04/12/2026 · Estado de comparación local (#34)
+Decisión implementada en rama: mostrar un resultado de comparación solo para el valor esperado vigente. Conservar el cálculo y la comparación locales, sin transmitir el archivo, y una advertencia permanente de que la huella no acredita identidad ni firma. Pruebas sintéticas; sin cambios en permisos, backend ni publicación.
