@@ -48,3 +48,6 @@ Cubiertos **solo con un doble de proveedor en memoria** (`tests/auth-isolation.t
 2. **Sin bloqueo del propietario:** `GET /api/v1/me/organizations` (contrato con el mismo patrón y prueba roja previa) y, después, el diseño de la continuación de MFA a nivel de contrato (la implementación real depende del proveedor).
 3. **Con decisión del propietario:** elegir proveedor y, con él, una prueba de concepto del `identityGateway` real contra `tests/auth-isolation.test.mjs` en un entorno desechable y sin datos reales; aplicar la protección de `main`.
 4. Corregir los enlaces a `app-web-digi-firma` y confirmar la URL vigente de Pages (Settings → Pages) cuando el propietario pueda comprobarla.
+
+## Actualización 2026-12-05: teclado en verificación de integridad
+Sobre el borrador #46, Calcular huella conserva el foco durante el cálculo, impide pulsaciones duplicadas y enfoca el siguiente control solo si la persona no cambió de foco. Éxito: campo de comparación. Error: selector de PDF. No se enviaron archivos ni se habilitaron firmas. Próximo paso: revisar este borrador con CI y tecnología asistiva antes de considerar su integración. El contrato de organizaciones se propone por separado en #47; no se duplica.
