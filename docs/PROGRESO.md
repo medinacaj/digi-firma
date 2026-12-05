@@ -197,3 +197,9 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **No probado:** CI de GitHub para este código (`database`, `browser`); revisión de seguridad independiente; MFA, organizaciones del usuario y representación de personas jurídicas.
 - **Integrado / Desplegado:** no / no. La rama no tiene PR abierto; abrirlo requiere visto bueno del propietario.
 - Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+### 2026-12-05 · Foco en el menú del panel sintético
+
+- **Implementado:** `assets/app.js`, `assets/app.css` y `app/index.html` sincronizan visibilidad, estado accesible y foco del menú; la selección conserva su hash y Atrás recupera el foco si la vista anterior desaparece.
+- **Probado localmente:** la versión anterior falló porque Tab entraba en la barra lateral oculta a 320 px. Pasaron los seis recorridos de `tests/panel-navigation.browser.cjs` (Chromium y WebKit a 320, 760 y 1440 px), 114 pruebas Node y la construcción de los 17 archivos públicos. No se usaron datos reales.
+- **Integrado / desplegado:** no. Pendiente revisar el CI y probar conjuntamente con el borrador #44 antes de proponer integración.
