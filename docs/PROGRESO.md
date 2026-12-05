@@ -197,3 +197,10 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **No probado:** CI de GitHub para este código (`database`, `browser`); revisión de seguridad independiente; MFA, organizaciones del usuario y representación de personas jurídicas.
 - **Integrado / Desplegado:** no / no. La rama no tiene PR abierto; abrirlo requiere visto bueno del propietario.
 - Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+
+### 2026-12-05 · Accesibilidad de borradores sintéticos
+
+Al cancelar se conserva el foco en la acción equivalente si aún existe; si desaparece, pasa al borrador más próximo o a «Crear borrador de prueba». No se traslada el foco si la persona ya se movió fuera de la lista. Los estados se leen en español. Solo afecta a borradores ficticios; no habilita firmas ni almacenamiento.
+
+Probado localmente: 114 pruebas Node y seis recorridos de teclado de Chromium/WebKit a 320, 768 y 1440 px, desde el paquete de 17 archivos. Implementado en rama de trabajo, sin integración ni despliegue. Siguiente: revisar CI y comprobar el flujo con dispositivos y lectores de pantalla físicos.

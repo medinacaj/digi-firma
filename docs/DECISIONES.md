@@ -27,3 +27,10 @@ Cada decisión indica fuente verificable y estado. «Confirmada» = tomada por e
 2. **Aplicar la protección de `main`** en GitHub (ADR-010; `docs/PROTECCION-MAIN.md`).
 3. **Dominio, hosting comercial y dictamen legal** (issues #21, #10; gates 1 y público).
 4. **Marca comercial definitiva** (issue #28 sigue abierto; la identidad visual implementada sigue la propuesta del PR #27, que no incluía colores de alerta ni tipografía Manrope).
+
+
+### 2026-12-05 · Interacción de la demo de solicitudes
+
+Al cancelar se conserva el foco en la acción equivalente si aún existe; si desaparece, pasa al borrador más próximo o a «Crear borrador de prueba». No se traslada el foco si la persona ya se movió fuera de la lista. Los estados se leen en español. Solo afecta a borradores ficticios; no habilita firmas ni almacenamiento.
+
+Probado localmente: 114 pruebas Node y seis recorridos de teclado de Chromium/WebKit a 320, 768 y 1440 px, desde el paquete de 17 archivos. Implementado en rama de trabajo, sin integración ni despliegue. Siguiente: revisar CI y comprobar el flujo con dispositivos y lectores de pantalla físicos.

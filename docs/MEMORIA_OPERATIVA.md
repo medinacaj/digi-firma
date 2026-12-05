@@ -48,3 +48,10 @@ Cubiertos **solo con un doble de proveedor en memoria** (`tests/auth-isolation.t
 2. **Sin bloqueo del propietario:** `GET /api/v1/me/organizations` (contrato con el mismo patrón y prueba roja previa) y, después, el diseño de la continuación de MFA a nivel de contrato (la implementación real depende del proveedor).
 3. **Con decisión del propietario:** elegir proveedor y, con él, una prueba de concepto del `identityGateway` real contra `tests/auth-isolation.test.mjs` en un entorno desechable y sin datos reales; aplicar la protección de `main`.
 4. Corregir los enlaces a `app-web-digi-firma` y confirmar la URL vigente de Pages (Settings → Pages) cuando el propietario pueda comprobarla.
+
+
+### 2026-12-05 · Continuidad de la demo de solicitudes
+
+Al cancelar se conserva el foco en la acción equivalente si aún existe; si desaparece, pasa al borrador más próximo o a «Crear borrador de prueba». No se traslada el foco si la persona ya se movió fuera de la lista. Los estados se leen en español. Solo afecta a borradores ficticios; no habilita firmas ni almacenamiento.
+
+Probado localmente: 114 pruebas Node y seis recorridos de teclado de Chromium/WebKit a 320, 768 y 1440 px, desde el paquete de 17 archivos. Implementado en rama de trabajo, sin integración ni despliegue. Siguiente: revisar CI y comprobar el flujo con dispositivos y lectores de pantalla físicos.

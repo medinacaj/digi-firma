@@ -8,7 +8,7 @@
 .demo-form label{font-size:12px;color:#54647c;font-weight:650}
 .demo-form select{flex:1;min-width:200px;padding:10px;border:1px solid #d8dfee;border-radius:8px;background:#fff;color:#243852}
 .demo-form button,.demo-items button{border:none;border-radius:8px;background:#536cdd;color:white;padding:10px 13px;font-size:12px;font-weight:700;cursor:pointer}
-.demo-form button:disabled,.demo-items button:disabled{background:#aeb8cb;cursor:not-allowed}
+.demo-form button:disabled,.demo-items button:disabled,.demo-items button[aria-disabled=true]{background:#aeb8cb;cursor:not-allowed}
 .demo-feedback{font-size:12px;line-height:1.5;color:#677e9a;min-height:18px}
 .demo-feedback[data-level=error]{color:#a43434}
 .demo-items{list-style:none;margin:15px 0 0;padding:0;display:grid;gap:9px}
