@@ -56,3 +56,13 @@ body{background:#F6F4EE}
 .sidebar .navigation button:focus-visible{outline-color:#F0C879}
 a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#C79A4B}
 @media(max-width:760px){.sidebar{background:#0B2033}.page-heading h1{font-size:29px}}
+
+/* The compact drawer must be absent from keyboard and assistive navigation when closed. */
+@media (max-width: 760px) {
+  .sidebar { visibility: hidden; overflow-y: auto; }
+  body[data-menu-open="true"] .sidebar { visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar { transition: none; }
+}
+#page-title:focus-visible { outline: 3px solid #4164dd; outline-offset: 4px; }

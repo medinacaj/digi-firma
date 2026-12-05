@@ -15,9 +15,28 @@ const views = Object.freeze({
   configuracion: ["Configuración", "Configuración", "Organizaciones venezolanas, roles y controles todavía no disponibles."]
 });
 
-function navigate(nextView) {
+const menu = document.getElementById("menu-toggle");
+const sidebar = document.getElementById("sidebar");
+const pageTitle = document.getElementById("page-title");
+const compactNavigation = window.matchMedia("(max-width: 760px)");
+
+function menuIsOpen() {
+  return document.body.dataset.menuOpen === "true";
+}
+
+function setMenuOpen(open) {
+  document.body.dataset.menuOpen = String(open);
+  menu.setAttribute("aria-expanded", String(open));
+  menu.setAttribute("aria-label", open ? "Cerrar navegación" : "Abrir navegación");
+}
+
+function navigate(nextView, { fromCompactMenu = false } = {}) {
   const view = Object.hasOwn(views, nextView) ? nextView : "resumen";
-  for (const button of document.querySelectorAll("[data-view]")) {
+  const focused = document.activeElement;
+  const sectionWithFocus = focused?.closest(".view");
+  const focusWillBeHidden = (sectionWithFocus && sectionWithFocus.id !== "view-" + view)
+    || (compactNavigation.matches && sidebar.contains(focused));
+  for (const button of sidebar.querySelectorAll("[data-view]")) {
     if (button.dataset.view === view) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
@@ -25,25 +44,37 @@ function navigate(nextView) {
     section.hidden = section.id !== "view-" + view;
   }
   document.getElementById("crumb-title").textContent = views[view][0];
-  document.getElementById("page-title").textContent = views[view][1];
+  pageTitle.textContent = views[view][1];
   document.getElementById("page-summary").textContent = views[view][2];
-  document.body.dataset.menuOpen = "false";
-  document.getElementById("menu-toggle").setAttribute("aria-expanded", "false");
+  setMenuOpen(false);
+  if (fromCompactMenu || focusWillBeHidden) pageTitle.focus();
 }
 
-for (const button of document.querySelectorAll("[data-view]")) {
+for (const button of sidebar.querySelectorAll("[data-view]")) {
   button.addEventListener("click", () => {
     const view = button.dataset.view;
     window.location.hash = view;
-    navigate(view);
+    navigate(view, { fromCompactMenu: compactNavigation.matches });
   });
 }
 
-const menu = document.getElementById("menu-toggle");
 menu.addEventListener("click", () => {
-  const isOpen = document.body.dataset.menuOpen === "true";
-  document.body.dataset.menuOpen = String(!isOpen);
-  menu.setAttribute("aria-expanded", String(!isOpen));
+  const open = !menuIsOpen();
+  setMenuOpen(open);
+  if (open) sidebar.querySelector('[aria-current="page"]')?.focus();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !compactNavigation.matches || !menuIsOpen()) return;
+  event.preventDefault();
+  setMenuOpen(false);
+  menu.focus();
+});
+
+compactNavigation.addEventListener("change", event => {
+  const focused = document.activeElement;
+  setMenuOpen(false);
+  if (event.matches && sidebar.contains(focused)) menu.focus();
 });
 
 window.addEventListener("hashchange", () => navigate(window.location.hash.slice(1)));

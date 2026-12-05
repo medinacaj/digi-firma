@@ -48,3 +48,7 @@ Cubiertos **solo con un doble de proveedor en memoria** (`tests/auth-isolation.t
 2. **Sin bloqueo del propietario:** `GET /api/v1/me/organizations` (contrato con el mismo patrón y prueba roja previa) y, después, el diseño de la continuación de MFA a nivel de contrato (la implementación real depende del proveedor).
 3. **Con decisión del propietario:** elegir proveedor y, con él, una prueba de concepto del `identityGateway` real contra `tests/auth-isolation.test.mjs` en un entorno desechable y sin datos reales; aplicar la protección de `main`.
 4. Corregir los enlaces a `app-web-digi-firma` y confirmar la URL vigente de Pages (Settings → Pages) cuando el propietario pueda comprobarla.
+
+### 2026-12-05 · Navegación del panel sintético
+
+En la rama `fix/menu-demo-teclado` el menú compacto cerrado deja de interceptar Tab. Al abrir, el foco entra en el módulo vigente; Escape lo devuelve al botón, y al cambiar de módulo el foco pasa al título visible. En escritorio sigue en el control de navegación; si Atrás oculta el panel que contenía el foco, pasa al nuevo título. Pruebas: 114 Node, seis recorridos locales (Chromium y WebKit, 320/760/1440 px) y un paquete aislado de 17 archivos. No integrado ni desplegado. Siguiente: validar CI del borrador y su convivencia con #44, sin activar funciones reales.
