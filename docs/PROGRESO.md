@@ -197,3 +197,6 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **No probado:** CI de GitHub para este código (`database`, `browser`); revisión de seguridad independiente; MFA, organizaciones del usuario y representación de personas jurídicas.
 - **Integrado / Desplegado:** no / no. La rama no tiene PR abierto; abrirlo requiere visto bueno del propietario.
 - Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+## 2026-12-05: foco del cálculo SHA-256 local
+Implementado en rama: continuidad del teclado durante y después del cálculo. Probado en Chromium y WebKit, 390 y 1280 px, con PDF sintético, error y pulsación doble; sin API ni solicitudes externas. Integrado: no. Desplegado: no.

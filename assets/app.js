@@ -195,6 +195,7 @@ const hashCompare = document.getElementById("hash-compare");
 const compareStatus = document.getElementById("hash-compare-status");
 let currentPdfHash = null;
 let pdfGeneration = 0;
+let pdfCalculating = false;
 let comparisonShown = false;
 function resetHashComparison() {
   hashExpected.removeAttribute("aria-invalid");
@@ -205,6 +206,8 @@ function resetHashComparison() {
 hashExpected.addEventListener("input", resetHashComparison);
 pdfLocal.addEventListener("change", () => {
   pdfGeneration += 1;
+  pdfCalculating = false;
+  pdfHashButton.removeAttribute("aria-disabled");
   const file = pdfLocal.files?.[0];
   currentPdfHash = null;
   hashOutput.textContent = "Sin cálculo";
@@ -215,9 +218,10 @@ pdfLocal.addEventListener("change", () => {
 });
 pdfHashButton.addEventListener("click", async () => {
   const file = pdfLocal.files?.[0];
-  if (!file) return;
+  if (!file || pdfCalculating) return;
   const generation = ++pdfGeneration;
-  pdfHashButton.disabled = true;
+  pdfCalculating = true;
+  pdfHashButton.setAttribute("aria-disabled", "true");
   hashStatus.textContent = "Calculando en tu navegador…";
   try {
     if (file.size > PDF_MAX_BYTES) throw new LocalPdfError("LIMIT", "Máximo permitido: 20 MiB.");
@@ -235,8 +239,17 @@ pdfHashButton.addEventListener("click", async () => {
     hashOutput.textContent = "No disponible";
     hashStatus.textContent = error instanceof LocalPdfError ? error.message : "No se pudo procesar el archivo.";
   } finally {
-    // An earlier calculation must not clear a newly selected file.
-    if (generation === pdfGeneration) pdfLocal.value = "";
+    // A stale calculation must not reset the next operation or move its focus.
+    if (generation === pdfGeneration) {
+      pdfCalculating = false;
+      pdfLocal.value = "";
+      // Follow the next step only if the person is still on the calculation button.
+      if (document.activeElement === pdfHashButton) {
+        (currentPdfHash ? hashExpected : pdfLocal).focus();
+      }
+      pdfHashButton.disabled = true;
+      pdfHashButton.removeAttribute("aria-disabled");
+    }
   }
 });
 hashCompareForm.addEventListener("submit", (event) => {

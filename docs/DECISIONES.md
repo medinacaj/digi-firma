@@ -27,3 +27,6 @@ Cada decisión indica fuente verificable y estado. «Confirmada» = tomada por e
 2. **Aplicar la protección de `main`** en GitHub (ADR-010; `docs/PROTECCION-MAIN.md`).
 3. **Dominio, hosting comercial y dictamen legal** (issues #21, #10; gates 1 y público).
 4. **Marca comercial definitiva** (issue #28 sigue abierto; la identidad visual implementada sigue la propuesta del PR #27, que no incluía colores de alerta ni tipografía Manrope).
+
+## 2026-12-05: foco en calculadora local (decisión propuesta)
+Origen: auditoría de accesibilidad del panel Documentos sobre #46. Usar aria-disabled mientras el cálculo está activo para no eliminar el control enfocado, con una guarda funcional contra duplicados. Solo si la acción todavía tiene el foco se pasa al siguiente control útil. No cambia el alcance de la firma ni de la custodia.
