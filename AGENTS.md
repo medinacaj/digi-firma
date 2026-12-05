@@ -39,3 +39,5 @@ Actualizar en el mismo cambio:
 - `docs/MEMORIA_OPERATIVA.md`: estado, cambios, pruebas, commits, bloqueos y **siguiente acción concreta**.
 - `docs/DECISIONES.md`: toda decisión nueva (con fecha, fuente y estado) o decisión que cambie.
 - `docs/PROGRESO.md`: entrada de la iteración con lo implementado/probado/integrado/desplegado diferenciado.
+
+Un PR no puede conocer su propio SHA de fusión: la memoria registra las fusiones del PR **anterior**, y el estado real (`git`, GitHub, CI) manda sobre ella. Tras un squash, integrar `main` en la rama de trabajo con un merge normal; no reescribir historia.

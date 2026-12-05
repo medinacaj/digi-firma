@@ -1,6 +1,6 @@
 # Registro obligatorio: contrato de identidad (sin despliegue)
 
-**Estado 2026-11-29:** contratos de **registro**, **sesión** e **invitación de firmantes** implementados y probados localmente (114/114 en la suite). Registro y sesión están en `main` (PR #37, CI 4/4 en verde); el de invitación está en la rama de trabajo `claude/gallant-johnson-6pk7mh`, **aún no integrado** ni desplegado. **No es un servicio de registro público**.
+**Estado 2026-11-29:** contratos de **registro**, **sesión** e **invitación de firmantes** integrados en `main` (PRs #37 y #38, CI 4/4 en verde); el de **organizaciones del usuario** está implementado y probado localmente (130/130 en la suite) en la rama de trabajo `claude/gallant-johnson-6pk7mh`, **aún no integrado**. Ninguno está desplegado ni es un servicio de registro público.
 
 ## Implementado en esta fase
 
@@ -33,7 +33,7 @@ Reglas comunes: cada ruta responde `404` si no existe; se exige `trustedSource` 
 
 **El handle de sesión** viaja solo como propiedad **no enumerable** `sessionHandle` del resultado del login (`JSON.stringify` y la copia con spread no lo incluyen). El adaptador HTTP de confianza debe moverlo a una cookie `HttpOnly`/`Secure`/`SameSite` y proporcionarlo de vuelta como `sessionHandle` validado. El contrato no emite cookies, JWT ni cabeceras de sesión.
 
-**Fuera de este contrato (pendiente):** continuación de MFA (hoy `mfa_required` se trata como denegación, nunca como sesión), `GET /api/v1/me/organizations`, CSRF/Origin/CORS, adaptador HTTP real y proveedor de identidad.
+**Fuera de este contrato (pendiente):** continuación de MFA (hoy `mfa_required` se trata como denegación, nunca como sesión), CSRF/Origin/CORS, adaptador HTTP real y proveedor de identidad.
 
 ## Contrato de invitación de firmantes (2026-11-29, rama de trabajo)
 
@@ -48,16 +48,26 @@ Reglas comunes: `trustedSource` obligatorio (si falta, `503` antes de tocar nada
 
 **Importante:** el dominio actual solo admite participantes sintéticos (`demo_*`) en solicitudes preparadas y la firma real está bloqueada; este contrato resuelve únicamente la **frontera de acceso** de las invitaciones. Conectarlo a firmas reales exige los gates de `docs/RELEASE-GATES.md`.
 
+## Contrato de organizaciones del usuario (2026-11-29, rama de trabajo)
+
+`server/organizations-contract.mjs` ofrece `createOrganizationsContract({ identityGateway, membershipGateway, abuseGuard })`; falla al inicializar si falta alguna dependencia.
+
+| Ruta | Comportamiento | Lo que debe garantizar el proveedor / adaptador |
+|---|---|---|
+| `GET /api/v1/me/organizations` | Solo con sesión **activa y con correo verificado** (`401`/`403` sin consultar membresías). Pregunta al proveedor **únicamente por la sesión**. Devuelve `200 {code:"OK", organizations:[{organizationId, role}]}` ordenado por id; el resto de campos del proveedor se descarta. Sin membresías: lista vacía. Respuesta malformada del proveedor (no lista, id o rol inválidos, `countryCode` distinto de `VE`, duplicados, más de 100): `503` completo, sin lista parcial. | Membresías propias de la sesión, nunca de un usuario elegido por el cliente; `role` ∈ {owner, admin, member, auditor}; cada entrada con `countryCode: "VE"` |
+
+Reglas comunes: `trustedSource` obligatorio (si falta, `503` antes de tocar nada), antiabuso antes de la consulta de sesión, respuestas congeladas, `Cache-Control: no-store` y sin `Set-Cookie`. **Listar no autoriza:** cada petición posterior se autoriza por recurso a partir de la sesión viva (`src/domain/authorization.mjs`). Aceptar una invitación de firmante **no** crea membresía: el invitado sigue viendo una lista vacía.
+
 ## Pruebas disponibles
 
-`tests/registration-contract.test.mjs` (7 pruebas), `tests/session-contract.test.mjs` (22), `tests/invitation-contract.test.mjs` (19), y las de integración `tests/auth-isolation.test.mjs` (8) e `tests/invitation-isolation.test.mjs` (8), que usan el doble de proveedor solo de prueba de `tests/helpers/identity-world.mjs`, validan registro no enumerativo, rechazo de registros con país incorrecto, datos extra y contraseñas débiles, ausencia de llamadas al proveedor ante solicitudes inválidas, bloqueo de abuso, error genérico y verificación de correo. Ejecutar `node --test` (suite completa).
+`tests/registration-contract.test.mjs` (7 pruebas), `tests/session-contract.test.mjs` (22), `tests/invitation-contract.test.mjs` (19), `tests/organizations-contract.test.mjs` (11), y las de integración `tests/auth-isolation.test.mjs` (8), `tests/invitation-isolation.test.mjs` (8) y `tests/organizations-isolation.test.mjs` (5), que usan el doble de proveedor solo de prueba de `tests/helpers/identity-world.mjs`, validan registro no enumerativo, rechazo de registros con país incorrecto, datos extra y contraseñas débiles, ausencia de llamadas al proveedor ante solicitudes inválidas, bloqueo de abuso, error genérico y verificación de correo. Ejecutar `node --test` (suite completa).
 
 ## Siguientes pasos para ser funcional
 
 1. Elegir proveedor: condiciones de datos, disponibilidad y residencia pertinentes a Venezuela, costes y soporte de MFA. No elegir sin autorización.
 2. Backend HTTPS con controles de abuse, email delivery, recuperación/revocación y sesión segura. El proveedor debe gestionar hashing y no guardar contraseñas en SQL de producto ni en logs.
 3. Alinear usuarios con `digi.memberships`, impedir elevación entre empresas y probar 2 usuarios/2 organizaciones mediante conexión runtime sin `BYPASSRLS`.
-4. ~~Login, logout y recovery~~ (contrato implementado el 2026-11-29). ~~Invitación de firmantes~~ (contrato implementado el 2026-11-29, rama de trabajo). Falta: continuación de MFA para administradores, `GET /api/v1/me/organizations` y adaptador HTTP; cada acción debe ser revisada contra el modelo de amenazas.
+4. ~~Login, logout y recovery~~ (contrato implementado el 2026-11-29). ~~Invitación de firmantes~~ (contrato implementado el 2026-11-29, rama de trabajo). Falta: continuación de MFA para administradores y adaptador HTTP; cada acción debe ser revisada contra el modelo de amenazas.
 5. Probar E2E, privacidad, legalidad y aprobar publicación por separado. **No habilitar firma real ni certificados por añadir autenticación.**
 
 Referencias: [Issue #25 — Registro obligatorio](https://github.com/medinacaj/app-web-digi-firma/issues/25), [Issue #5 — Identidad](https://github.com/medinacaj/app-web-digi-firma/issues/5), [PR #26 — Vista previa de registro](https://github.com/medinacaj/app-web-digi-firma/pull/26).

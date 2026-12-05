@@ -4,6 +4,7 @@ import { createRegistrationContract } from '../../server/registration-contract.m
 import { createSessionContract } from '../../server/session-contract.mjs';
 import { createApiContract } from '../../server/api-contract.mjs';
 import { createInvitationContract } from '../../server/invitation-contract.mjs';
+import { createOrganizationsContract } from '../../server/organizations-contract.mjs';
 
 // Shared fixture: the three backend contracts wired over ONE in-memory identity
 // provider double. The double exists only in this test: it stores plaintext
@@ -135,8 +136,18 @@ export function world(){
     resolveActor:async({sessionHandle})=>actorFor(sessionHandle)
   });
 
+  // Membership provider double: records come from the provider keyed by the live
+  // session's account, never from anything the client sends.
+  const membershipGateway={
+    async listMemberships({sessionHandle}){
+      const s=live(sessionHandle),m=s&&memberships.get(s.email);
+      return m?[{organizationId:m.orgId,role:m.role,countryCode:'VE'}]:[];
+    }
+  };
+  const organizations=createOrganizationsContract({identityGateway,membershipGateway,abuseGuard});
+
   const w={
-    registration,session,invitations,rawApi:api,requests,signerGrants,
+    registration,session,invitations,organizations,rawApi:api,requests,signerGrants,
     advance:ms=>{now+=ms;},
     grant:(email,orgId,role)=>memberships.set(email,{orgId,role}),
     sessionCount:()=>sessions.size,
@@ -153,6 +164,7 @@ export function world(){
     listDocs:(handle,org)=>api({method:'GET',path:`/api/v1/organizations/${org}/documents`,authorization:handle===undefined?undefined:'Bearer '+handle}),
     prepare:(handle,org,documentId)=>api({method:'POST',path:`/api/v1/organizations/${org}/prepared-requests`,
       authorization:'Bearer '+handle,body:{countryCode:'VE',documentId}}),
+    myOrganizations:sessionHandle=>organizations({method:'GET',path:'/api/v1/me/organizations',trustedSource:SRC,sessionHandle}),
     invite:(sessionHandle,org,requestId,inviteeEmail)=>invitations({method:'POST',
       path:`/api/v1/organizations/${org}/requests/${requestId}/invitations`,trustedSource:SRC,sessionHandle,body:{inviteeEmail}}),
     redeem:(sessionHandle,token)=>invitations({method:'POST',path:'/api/v1/invitations/redeem',trustedSource:SRC,sessionHandle,body:{token}}),

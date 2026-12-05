@@ -19,6 +19,14 @@ export function reply(status,code,hidden={}){
   return Object.freeze(res);
 }
 
+// Reply that carries validated data next to the code. Callers must pass only
+// whitelisted, already-sanitized values (never raw provider objects).
+export const replyData=(status,code,data)=>Object.freeze({
+  status,
+  headers:REPLY_HEADERS,
+  body:Object.freeze({code,...data})
+});
+
 const emailPattern=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?\.[a-z]{2,63}$/;
 export function normalizeEmail(raw){
   if(typeof raw!=='string'||raw.length>254||!raw.trim())return null;

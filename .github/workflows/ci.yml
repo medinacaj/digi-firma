@@ -49,6 +49,9 @@ jobs:
           node --check server/invitation-contract.mjs
           node --check tests/invitation-contract.test.mjs
           node --check tests/invitation-isolation.test.mjs
+          node --check server/organizations-contract.mjs
+          node --check tests/organizations-contract.test.mjs
+          node --check tests/organizations-isolation.test.mjs
           node --check tests/api-contract.test.mjs
           node --check server/dev.mjs
           node --check tests/demo-store.test.mjs
