@@ -190,43 +190,66 @@ const pdfHashButton = document.getElementById("pdf-hash");
 const hashOutput = document.getElementById("hash-result");
 const hashStatus = document.getElementById("hash-status");
 const hashExpected = document.getElementById("hash-expected");
+const hashCompareForm = document.getElementById("hash-compare-form");
 const hashCompare = document.getElementById("hash-compare");
 const compareStatus = document.getElementById("hash-compare-status");
 let currentPdfHash = null;
+let pdfGeneration = 0;
+let comparisonShown = false;
+function resetHashComparison() {
+  hashExpected.removeAttribute("aria-invalid");
+  if (!comparisonShown) return;
+  comparisonShown = false;
+  compareStatus.textContent = "Pulsa Comparar para obtener un resultado actualizado.";
+}
+hashExpected.addEventListener("input", resetHashComparison);
 pdfLocal.addEventListener("change", () => {
+  pdfGeneration += 1;
   const file = pdfLocal.files?.[0];
   currentPdfHash = null;
   hashOutput.textContent = "Sin cálculo";
   hashCompare.disabled = true;
   pdfHashButton.disabled = !file;
   hashStatus.textContent = file ? "Archivo seleccionado. El cálculo será local." : "Selecciona un archivo.";
-  compareStatus.textContent = "Compara huellas, no firmas electrónicas.";
+  resetHashComparison();
 });
 pdfHashButton.addEventListener("click", async () => {
   const file = pdfLocal.files?.[0];
   if (!file) return;
+  const generation = ++pdfGeneration;
   pdfHashButton.disabled = true;
   hashStatus.textContent = "Calculando en tu navegador…";
   try {
     if (file.size > PDF_MAX_BYTES) throw new LocalPdfError("LIMIT", "Máximo permitido: 20 MiB.");
-    currentPdfHash = await sha256LocalPdf(new Uint8Array(await file.arrayBuffer()));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (generation !== pdfGeneration) return;
+    const computed = await sha256LocalPdf(bytes);
+    if (generation !== pdfGeneration) return;
+    currentPdfHash = computed;
     hashOutput.textContent = currentPdfHash;
     hashStatus.textContent = "Huella calculada sin transmitir el archivo.";
     hashCompare.disabled = false;
   } catch (error) {
+    if (generation !== pdfGeneration) return;
     currentPdfHash = null;
     hashOutput.textContent = "No disponible";
     hashStatus.textContent = error instanceof LocalPdfError ? error.message : "No se pudo procesar el archivo.";
   } finally {
-    pdfLocal.value = "";
+    // An earlier calculation must not clear a newly selected file.
+    if (generation === pdfGeneration) pdfLocal.value = "";
   }
 });
-hashCompare.addEventListener("click", () => {
+hashCompareForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!currentPdfHash || hashCompare.disabled) return;
+  comparisonShown = true;
+  hashExpected.removeAttribute("aria-invalid");
   try {
     compareStatus.textContent = compareSha256(currentPdfHash, hashExpected.value)
       ? "Huellas iguales. Esto no prueba identidad ni firma electrónica."
       : "Huellas diferentes. Los archivos podrían no ser idénticos.";
   } catch (error) {
+    if (error instanceof LocalPdfError) hashExpected.setAttribute("aria-invalid", "true");
     compareStatus.textContent = error instanceof LocalPdfError ? error.message : "Error de comparación.";
   }
 });
