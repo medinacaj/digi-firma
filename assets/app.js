@@ -80,6 +80,8 @@ const demoIntegrity = document.getElementById("demo-integrity");
 const browserMode = document.documentElement.dataset.demoMode === "browser";
 const browserDemo = browserMode ? createBrowserDemoStore() : null;
 let demoAvailable = false;
+const pendingCancellations = new Set();
+const demoStatuses = Object.freeze({ draft: "En borrador", cancelled: "Cancelado" });
 
 async function demoRequest(path, options) {
   if (browserDemo) {
@@ -104,6 +106,10 @@ function element(tag, value) {
 }
 
 function renderDemo(state) {
+  // Solo restaura el foco si la lista que se va a sustituir todavía lo tiene.
+  const focused = document.activeElement;
+  const oldActions = Array.from(demoDrafts.querySelectorAll("button[data-draft-id]"));
+  const focusIndex = oldActions.indexOf(focused);
   demoDrafts.replaceChildren();
   demoEvents.replaceChildren();
   demoCount.textContent = String(state.drafts.length);
@@ -111,25 +117,37 @@ function renderDemo(state) {
   for (const draft of state.drafts) {
     const item = document.createElement("li");
     const info = document.createElement("div");
-    info.append(element("strong", draft.templateTitle), element("small", "Borrador sintético · " + draft.status + " · VE"));
+    info.append(element("strong", draft.templateTitle), element("small", "Borrador sintético · " + (demoStatuses[draft.status] || "Estado no disponible") + " · VE"));
     item.append(info);
     if (draft.status === "draft") {
       const cancel = element("button", "Cancelar borrador");
       cancel.type = "button";
+      cancel.dataset.draftId = String(draft.id);
+      if (pendingCancellations.has(draft.id)) cancel.setAttribute("aria-disabled", "true");
       cancel.addEventListener("click", async () => {
-        cancel.disabled = true;
+        if (pendingCancellations.has(draft.id)) return;
+        // aria-disabled conserva el foco mientras el guard impide repetir la acción.
+        pendingCancellations.add(draft.id);
+        cancel.setAttribute("aria-disabled", "true");
+        demoFeedback.dataset.level = "";
         try {
           const updated = await demoRequest("/api/demo/drafts/" + encodeURIComponent(draft.id) + "/cancel", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ countryCode: "VE" })
           });
+          pendingCancellations.delete(draft.id);
           renderDemo(updated);
           demoFeedback.textContent = "Borrador sintético cancelado.";
         } catch {
           demoFeedback.textContent = "No se pudo cancelar el borrador de demostración.";
           demoFeedback.dataset.level = "error";
-        } finally { cancel.disabled = false; }
+        } finally {
+          pendingCancellations.delete(draft.id);
+          for (const action of demoDrafts.querySelectorAll("button[data-draft-id]")) {
+            if (action.dataset.draftId === cancel.dataset.draftId) action.removeAttribute("aria-disabled");
+          }
+        }
       });
       item.append(cancel);
     }
@@ -145,6 +163,12 @@ function renderDemo(state) {
     demoEvents.append(item);
   }
   if (state.events.length === 0) demoEvents.append(element("li", "No hay eventos simulados."));
+  if (focusIndex !== -1) {
+    const actions = Array.from(demoDrafts.querySelectorAll("button[data-draft-id]"));
+    const equivalent = actions.find((action) => action.dataset.draftId === focused.dataset.draftId);
+    const nearby = actions[Math.min(focusIndex, actions.length - 1)];
+    (equivalent || nearby || (demoCreate.disabled ? demoTemplate : demoCreate)).focus();
+  }
 }
 
 async function initDemo() {
