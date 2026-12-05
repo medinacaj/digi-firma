@@ -211,3 +211,9 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **Verificado:** en capturas, las tres primeras reglas y los ajustes generales; la API de ramas muestra `protected: true`. **No verificado:** la exigencia de revisiones automáticas (sin captura posterior; la API no distingue reglas). **Prueba efectiva pendiente:** siguiente PR (`blocked` mientras corren las revisiones → `clean` al terminar en verde).
 - **Corrección de error mío:** mis documentos afirmaban «sin aplicar» a partir de una nota del 2026-11-14 que no reverifiqué. Corregido en `docs/PROTECCION-MAIN.md`, `docs/DECISIONES.md` (ADR-010) y `docs/MEMORIA_OPERATIVA.md`.
 - Siguiente acción: ver `docs/MEMORIA_OPERATIVA.md`.
+
+## Verificación de la protección de `main` y estado de GitHub — 2026-12-05
+- **Verificado leyendo las reglas efectivas** (`GET /repos/{owner}/{repo}/rules/branches/main`): `deletion`, `non_fast_forward`, `pull_request` (0 aprobaciones; merge/squash/rebase) y `required_status_checks` con los cuatro jobs (`checks`, `database`, `browser`, `public-package`; no estricto). Ruleset `protect-main` activo. Esto cierra la duda de la entrada anterior: la exigencia de revisiones automáticas **sí** está aplicada.
+- **Estado de GitHub:** `main` en `232173e` (#39: plantilla de formulario de issues, 1 archivo). 7 PR abiertos (#40 a #46) desde la cuenta del propietario, ninguno de esta sesión; cinco editan los mismos documentos de memoria que esta rama, con riesgo de conflicto al fusionarse.
+- **Acceso a GitHub:** las herramientas MCP de GitHub fueron retiradas; se usa `gh api` (REST).
+- **Pendiente:** comportamiento observado en un PR real (siguiente PR de esta rama).
