@@ -217,3 +217,9 @@ Rama de trabajo: `claude/gallant-johnson-6pk7mh` (desde `main@279bb52`). Diferen
 - **Estado de GitHub:** `main` en `232173e` (#39: plantilla de formulario de issues, 1 archivo). 7 PR abiertos (#40 a #46) desde la cuenta del propietario, ninguno de esta sesión; cinco editan los mismos documentos de memoria que esta rama, con riesgo de conflicto al fusionarse.
 - **Acceso a GitHub:** las herramientas MCP de GitHub fueron retiradas; se usa `gh api` (REST).
 - **Pendiente:** comportamiento observado en un PR real (siguiente PR de esta rama).
+
+## Regla de un solo escritor de la memoria — 2026-12-13
+- **Decidido por el propietario:** solo Claude Code edita `MEMORIA_OPERATIVA`, `DECISIONES` y `PROGRESO`; las demás herramientas dejan `## Nota para la memoria` en su PR (ADR-019).
+- **Implementado:** sección nueva en `AGENTS.md`, ADR-019, y memoria puesta al día con lo verificado (fusión de #47 en `242fae3`, comportamiento `blocked` → `clean` observado, ADR-017 y ADR-018 marcadas como integradas, 8 PR abiertos de Codex con 4 en conflicto).
+- **Probado:** solo documentación; `node --test` local y CI del PR.
+- **Integrado / Desplegado:** pendiente de fusión / no aplica.
